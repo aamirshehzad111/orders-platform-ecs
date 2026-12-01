@@ -1,0 +1,48 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: orders
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 20
+
+  # Creates the orders table and the sample rows, then exits.
+  orders-migrate:
+    build: ./apps/orders-api
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    environment:
+      DB_HOST: mysql
+      DB_NAME: orders
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  orders-api:
+    build: ./apps/orders-api
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: mysql
+      DB_NAME: orders
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      orders-migrate:
+        condition: service_completed_successfully
+
+  notify-svc:
+    build: ./apps/notify-svc
+    ports:
+      - "3000:3000"
+
+volumes:
+  mysql-data:

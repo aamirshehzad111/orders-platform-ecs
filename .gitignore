@@ -1,0 +1,36 @@
+# Secrets / local config
+.env
+*.pem
+*.key
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan*
+*-plan.txt
+!docs/*-plan.txt
+plan.txt
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Misc
+.DS_Store
+.idea/
+.vscode/
+
+# Archives
+*.zip

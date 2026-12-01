@@ -1,0 +1,112 @@
+# Pull request pipeline: lint, tests, image builds, Terraform fmt/validate/plan.
+# Nothing is pushed or deployed from here.
+name: pull-request
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TF_VERSION: 1.13.5
+
+jobs:
+  app-checks:
+    uses: ./.github/workflows/ci-checks.yml
+
+  terraform-fmt:
+    name: terraform fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+      - run: terraform fmt -check -recursive -diff infra
+
+  terraform:
+    name: terraform validate + plan (${{ matrix.environment }})
+    runs-on: ubuntu-latest
+    needs: terraform-fmt
+    permissions:
+      contents: read
+      id-token: write # OIDC token for the read-only plan role
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [staging, production]
+    defaults:
+      run:
+        shell: bash
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Validate (no backend, no AWS access needed)
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+          terraform -chdir=bootstrap init -backend=false -input=false
+          terraform -chdir=bootstrap validate
+
+      - name: Check required variables
+        env:
+          TF_PLAN_ROLE_ARN: ${{ vars.TF_PLAN_ROLE_ARN }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          if [ -z "$TF_PLAN_ROLE_ARN" ]; then
+            echo "TF_PLAN_ROLE_ARN is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$AWS_REGION" ]; then
+            echo "AWS_REGION is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$TF_STATE_BUCKET" ]; then
+            echo "TF_STATE_BUCKET is not set in GitHub variables"
+            exit 1
+          fi
+
+      - name: Configure AWS credentials (OIDC, read-only role)
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Plan
+        env:
+          TF_VAR_github_sub_prefix: repo:${{ github.repository_owner }}@${{ github.repository_owner_id }}/${{ github.event.repository.name }}@${{ github.repository_id }}
+        run: |
+          terraform init -input=false -reconfigure \
+            -backend-config=environments/${{ matrix.environment }}/backend.hcl \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          # -lock=false: the plan role is read-only and a PR plan must never block an apply.
+          terraform plan -input=false -lock=false -no-color \
+            -var-file=environments/${{ matrix.environment }}/terraform.tfvars \
+            -out=tfplan | tee plan.txt
+          {
+            echo "### Terraform plan - ${{ matrix.environment }}"
+            echo '```'
+            tail -c 60000 plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload plan output
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan-${{ matrix.environment }}
+          path: infra/plan.txt

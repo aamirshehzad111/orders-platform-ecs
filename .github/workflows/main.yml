@@ -1,0 +1,189 @@
+# Main branch pipeline:
+# test -> build & push (tag = git SHA) -> deploy staging -> smoke test
+#      -> manual approval (GitHub Environment "production") -> deploy same images -> verify.
+name: main
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci-checks.yml
+
+  build-push:
+    name: build & push images
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      matrix:
+        app: [orders-api, notify-svc]
+    env:
+      REPO: orders-platform/${{ matrix.app }}
+      IMAGE: ${{ vars.ECR_REGISTRY }}/orders-platform/${{ matrix.app }}:${{ github.sha }}
+    steps:
+      - name: Check required variables
+        env:
+          ECR_PUSH_ROLE_ARN: ${{ vars.ECR_PUSH_ROLE_ARN }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+        run: |
+          if [ -z "$ECR_PUSH_ROLE_ARN" ]; then
+            echo "ECR_PUSH_ROLE_ARN is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$AWS_REGION" ]; then
+            echo "AWS_REGION is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$ECR_REGISTRY" ]; then
+            echo "ECR_REGISTRY is not set in GitHub variables"
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.ECR_PUSH_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - name: Build ${{ matrix.app }}
+        run: |
+          # Tags are immutable in ECR: on a re-run of the same commit, reuse the image that is already there.
+          if aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$IMAGE_TAG" >/dev/null 2>&1; then
+            echo "$IMAGE is already in ECR, pulling it instead of rebuilding"
+            docker pull "$IMAGE"
+          else
+            docker build -t "$IMAGE" apps/${{ matrix.app }}
+          fi
+      - name: Scan the image that will be pushed
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Push ${{ matrix.app }}
+        run: |
+          if aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$IMAGE_TAG" >/dev/null 2>&1; then
+            echo "$IMAGE is already in ECR, nothing to push"
+          else
+            docker push "$IMAGE"
+          fi
+
+  deploy-staging:
+    name: deploy to staging
+    needs: build-push
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.APP_URL }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECS_CLUSTER_NAME: ${{ vars.ECS_CLUSTER_NAME }}
+      ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - name: Check required variables
+        env:
+          DEPLOY_ROLE_ARN: ${{ vars.DEPLOY_ROLE_ARN }}
+        run: |
+          if [ -z "$DEPLOY_ROLE_ARN" ]; then
+            echo "DEPLOY_ROLE_ARN is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$APP_URL" ]; then
+            echo "APP_URL is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$AWS_REGION" ]; then
+            echo "AWS_REGION is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$ECS_CLUSTER_NAME" ]; then
+            echo "ECS_CLUSTER_NAME is not set in GitHub variables"
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }} # staging-only role
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Deploy (runs migrations, then a rolling update; ECS rolls back automatically if new tasks fail)
+        run: scripts/deploy.sh staging "$IMAGE_TAG"
+      - name: Smoke tests
+        id: smoke
+        run: scripts/smoke-test.sh "$APP_URL"
+      - name: Roll back on failed smoke tests
+        if: failure() && steps.smoke.outcome == 'failure'
+        run: scripts/rollback.sh staging
+
+  deploy-production:
+    name: deploy to production
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECS_CLUSTER_NAME: ${{ vars.ECS_CLUSTER_NAME }}
+      ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - name: Check required variables
+        env:
+          DEPLOY_ROLE_ARN: ${{ vars.DEPLOY_ROLE_ARN }}
+        run: |
+          if [ -z "$DEPLOY_ROLE_ARN" ]; then
+            echo "DEPLOY_ROLE_ARN is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$APP_URL" ]; then
+            echo "APP_URL is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$AWS_REGION" ]; then
+            echo "AWS_REGION is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$ECS_CLUSTER_NAME" ]; then
+            echo "ECS_CLUSTER_NAME is not set in GitHub variables"
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }} # production-only role
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Deploy the same image tag that passed staging
+        run: scripts/deploy.sh production "$IMAGE_TAG"
+      - name: Verify production health
+        id: smoke
+        run: scripts/smoke-test.sh "$APP_URL"
+      - name: Roll back on failed verification
+        if: failure() && steps.smoke.outcome == 'failure'
+        run: scripts/rollback.sh production

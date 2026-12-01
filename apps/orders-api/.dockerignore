@@ -1,0 +1,11 @@
+**/__pycache__
+**/*.pyc
+.venv
+.env
+.ruff_cache
+tests
+requirements-dev.txt
+pyproject.toml
+Dockerfile
+.dockerignore
+*.md

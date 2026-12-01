@@ -1,0 +1,2627 @@
+module.database.module.rds.module.db_instance.data.aws_partition.current: Reading...
+module.alb.module.alb.data.aws_partition.current: Reading...
+data.aws_caller_identity.current: Reading...
+module.database.module.rds.module.db_instance.data.aws_iam_policy_document.enhanced_monitoring: Reading...
+module.database.module.rds.module.db_instance.data.aws_partition.current: Read complete after 0s [id=aws]
+module.database.module.rds.module.db_instance.data.aws_iam_policy_document.enhanced_monitoring: Read complete after 0s [id=76086537]
+module.alb.module.alb.data.aws_partition.current: Read complete after 0s [id=aws]
+module.compute.module.ecs_service["orders-api"].data.aws_region.current: Reading...
+module.compute.module.ecs_service["orders-api"].data.aws_region.current: Read complete after 0s [id=us-east-1]
+module.compute.module.ecs_service["notify-svc"].data.aws_region.current: Reading...
+module.compute.module.ecs_service["notify-svc"].data.aws_region.current: Read complete after 0s [id=us-east-1]
+module.compute.module.ecs_service["orders-api"].data.aws_partition.current: Reading...
+module.compute.module.ecs_service["orders-api"].data.aws_caller_identity.current: Reading...
+module.compute.module.ecs_service["notify-svc"].data.aws_partition.current: Reading...
+module.compute.module.ecs_service["notify-svc"].data.aws_caller_identity.current: Reading...
+module.compute.module.ecs_service["orders-api"].data.aws_partition.current: Read complete after 0s [id=aws]
+module.compute.module.ecs_service["notify-svc"].data.aws_partition.current: Read complete after 0s [id=aws]
+module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.task_exec_assume[0]: Reading...
+module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.task_exec_assume[0]: Reading...
+module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.task_exec[0]: Reading...
+module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.task_exec_assume[0]: Read complete after 0s [id=2291109037]
+module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.task_exec_assume[0]: Read complete after 0s [id=2291109037]
+module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.task_exec[0]: Read complete after 0s [id=1734719305]
+data.aws_caller_identity.current: Read complete after 0s [id=<account-id>]
+module.compute.data.aws_iam_policy_document.github_deploy_trust: Reading...
+module.compute.module.ecs_service["orders-api"].module.container_definition["orders-api"].data.aws_region.current: Reading...
+module.compute.module.ecs_service["orders-api"].module.container_definition["orders-api"].data.aws_region.current: Read complete after 0s [id=us-east-1]
+module.compute.data.aws_iam_policy_document.github_deploy_trust: Read complete after 0s [id=602399195]
+module.compute.module.ecs_service["notify-svc"].module.container_definition["notify-svc"].data.aws_region.current: Reading...
+module.compute.module.ecs_service["notify-svc"].module.container_definition["notify-svc"].data.aws_region.current: Read complete after 0s [id=us-east-1]
+module.compute.module.ecs_service["notify-svc"].data.aws_caller_identity.current: Read complete after 0s [id=<account-id>]
+module.compute.module.ecs_service["orders-api"].data.aws_caller_identity.current: Read complete after 0s [id=<account-id>]
+module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.tasks_assume[0]: Reading...
+module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.tasks_assume[0]: Reading...
+module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.tasks_assume[0]: Read complete after 0s [id=1148761442]
+module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.tasks_assume[0]: Read complete after 0s [id=1148761442]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+ <= read (data resources)
+
+Terraform will perform the following actions:
+
+  # module.alb.aws_route53_record.app will be created
+  + resource "aws_route53_record" "app" {
+      + allow_overwrite = (known after apply)
+      + fqdn            = (known after apply)
+      + id              = (known after apply)
+      + name            = "app.orders-platform.com"
+      + type            = "A"
+      + zone_id         = "Z0000000000000000000"
+
+      + alias {
+          + evaluate_target_health = true
+          + name                   = (known after apply)
+          + zone_id                = (known after apply)
+        }
+    }
+
+  # module.compute.data.aws_iam_policy_document.github_deploy will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "github_deploy" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "ecs:DescribeTaskDefinition",
+              + "ecs:ListTaskDefinitions",
+              + "ecs:RegisterTaskDefinition",
+            ]
+          + resources = [
+              + "*",
+            ]
+          + sid       = "TaskDefinitions"
+        }
+      + statement {
+          + actions   = [
+              + "ecs:DescribeServices",
+              + "ecs:UpdateService",
+            ]
+          + resources = [
+              + (known after apply),
+              + (known after apply),
+            ]
+          + sid       = "UpdateThisEnvironmentsServices"
+        }
+      + statement {
+          + actions   = [
+              + "ecs:RunTask",
+            ]
+          + resources = [
+              + "arn:aws:ecs:us-east-1:<account-id>:task-definition/orders-platform-production-orders-api:*",
+            ]
+          + sid       = "RunMigrationTask"
+
+          + condition {
+              + test     = "ArnEquals"
+              + values   = [
+                  + (known after apply),
+                ]
+              + variable = "ecs:cluster"
+            }
+        }
+      + statement {
+          + actions   = [
+              + "ecs:DescribeTasks",
+            ]
+          + resources = [
+              + "arn:aws:ecs:us-east-1:<account-id>:task/orders-platform-production/*",
+            ]
+          + sid       = "WatchMigrationTask"
+        }
+      + statement {
+          + actions   = [
+              + "iam:PassRole",
+            ]
+          + resources = (known after apply)
+          + sid       = "PassTaskRoles"
+
+          + condition {
+              + test     = "StringEquals"
+              + values   = [
+                  + "ecs-tasks.amazonaws.com",
+                ]
+              + variable = "iam:PassedToService"
+            }
+        }
+    }
+
+  # module.compute.aws_iam_role.github_deploy will be created
+  + resource "aws_iam_role" "github_deploy" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRoleWithWebIdentity"
+                      + Condition = {
+                          + StringEquals = {
+                              + "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+                              + "token.actions.githubusercontent.com:sub" = "repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Federated = "arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "orders-platform-production-gha-deploy"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.compute.aws_iam_role_policy.github_deploy will be created
+  + resource "aws_iam_role_policy" "github_deploy" {
+      + id          = (known after apply)
+      + name        = "ecs-deploy"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # module.compute.aws_vpc_security_group_ingress_rule.mysql_from_orders_api will be created
+  + resource "aws_vpc_security_group_ingress_rule" "mysql_from_orders_api" {
+      + arn                          = (known after apply)
+      + description                  = "MySQL from orders-api tasks only"
+      + from_port                    = 3306
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + to_port                      = 3306
+    }
+
+  # module.database.aws_security_group.db will be created
+  + resource "aws_security_group" "db" {
+      + arn                    = (known after apply)
+      + description            = "MySQL - only reachable from the orders-api ECS tasks"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "orders-platform-production-mysql"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags_all               = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.alb_5xx will be created
+  + resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "ALB returned more than 10 5xx responses in 5 minutes"
+      + alarm_name                            = "orders-platform-production-alb-5xx"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = (known after apply)
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 1
+      + id                                    = (known after apply)
+      + metric_name                           = "HTTPCode_ELB_5XX_Count"
+      + namespace                             = "AWS/ApplicationELB"
+      + ok_actions                            = (known after apply)
+      + period                                = 300
+      + statistic                             = "Sum"
+      + tags_all                              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + threshold                             = 10
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.rds_cpu will be created
+  + resource "aws_cloudwatch_metric_alarm" "rds_cpu" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "RDS CPU above 80%"
+      + alarm_name                            = "orders-platform-production-rds-high-cpu"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "DBInstanceIdentifier" = "orders-platform-production"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 3
+      + id                                    = (known after apply)
+      + metric_name                           = "CPUUtilization"
+      + namespace                             = "AWS/RDS"
+      + ok_actions                            = (known after apply)
+      + period                                = 300
+      + statistic                             = "Average"
+      + tags_all                              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + threshold                             = 80
+      + treat_missing_data                    = "missing"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.rds_free_storage will be created
+  + resource "aws_cloudwatch_metric_alarm" "rds_free_storage" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "RDS free storage below 2 GiB"
+      + alarm_name                            = "orders-platform-production-rds-low-storage"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "LessThanThreshold"
+      + dimensions                            = {
+          + "DBInstanceIdentifier" = "orders-platform-production"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 1
+      + id                                    = (known after apply)
+      + metric_name                           = "FreeStorageSpace"
+      + namespace                             = "AWS/RDS"
+      + ok_actions                            = (known after apply)
+      + period                                = 300
+      + statistic                             = "Minimum"
+      + tags_all                              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + threshold                             = 2147483648
+      + treat_missing_data                    = "missing"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.service_cpu["notify-svc"] will be created
+  + resource "aws_cloudwatch_metric_alarm" "service_cpu" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "notify-svc average CPU above 80%"
+      + alarm_name                            = "orders-platform-production-notify-svc-high-cpu"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "ClusterName" = "orders-platform-production"
+          + "ServiceName" = "orders-platform-production-notify-svc"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 3
+      + id                                    = (known after apply)
+      + metric_name                           = "CPUUtilization"
+      + namespace                             = "AWS/ECS"
+      + ok_actions                            = (known after apply)
+      + period                                = 300
+      + statistic                             = "Average"
+      + tags_all                              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + threshold                             = 80
+      + treat_missing_data                    = "missing"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.service_cpu["orders-api"] will be created
+  + resource "aws_cloudwatch_metric_alarm" "service_cpu" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "orders-api average CPU above 80%"
+      + alarm_name                            = "orders-platform-production-orders-api-high-cpu"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "ClusterName" = "orders-platform-production"
+          + "ServiceName" = "orders-platform-production-orders-api"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 3
+      + id                                    = (known after apply)
+      + metric_name                           = "CPUUtilization"
+      + namespace                             = "AWS/ECS"
+      + ok_actions                            = (known after apply)
+      + period                                = 300
+      + statistic                             = "Average"
+      + tags_all                              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + threshold                             = 80
+      + treat_missing_data                    = "missing"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.target_5xx_rate["notify-svc"] will be created
+  + resource "aws_cloudwatch_metric_alarm" "target_5xx_rate" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "More than 5% of notify-svc requests returned 5xx"
+      + alarm_name                            = "orders-platform-production-notify-svc-5xx-rate"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + datapoints_to_alarm                   = 3
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 5
+      + id                                    = (known after apply)
+      + ok_actions                            = (known after apply)
+      + tags_all                              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + threshold                             = 5
+      + treat_missing_data                    = "notBreaching"
+
+      + metric_query {
+          + id          = "errors"
+          + return_data = false
+            # (3 unchanged attributes hidden)
+
+          + metric {
+              + dimensions  = (known after apply)
+              + metric_name = "HTTPCode_Target_5XX_Count"
+              + namespace   = "AWS/ApplicationELB"
+              + period      = 60
+              + stat        = "Sum"
+                # (1 unchanged attribute hidden)
+            }
+        }
+      + metric_query {
+          + id          = "requests"
+          + return_data = false
+            # (3 unchanged attributes hidden)
+
+          + metric {
+              + dimensions  = (known after apply)
+              + metric_name = "RequestCount"
+              + namespace   = "AWS/ApplicationELB"
+              + period      = 60
+              + stat        = "Sum"
+                # (1 unchanged attribute hidden)
+            }
+        }
+      + metric_query {
+          + expression  = "IF(requests > 0, 100 * errors / requests, 0)"
+          + id          = "error_rate"
+          + label       = "5xx error rate (%)"
+          + return_data = true
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.target_5xx_rate["orders-api"] will be created
+  + resource "aws_cloudwatch_metric_alarm" "target_5xx_rate" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "More than 5% of orders-api requests returned 5xx"
+      + alarm_name                            = "orders-platform-production-orders-api-5xx-rate"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + datapoints_to_alarm                   = 3
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 5
+      + id                                    = (known after apply)
+      + ok_actions                            = (known after apply)
+      + tags_all                              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + threshold                             = 5
+      + treat_missing_data                    = "notBreaching"
+
+      + metric_query {
+          + id          = "errors"
+          + return_data = false
+            # (3 unchanged attributes hidden)
+
+          + metric {
+              + dimensions  = (known after apply)
+              + metric_name = "HTTPCode_Target_5XX_Count"
+              + namespace   = "AWS/ApplicationELB"
+              + period      = 60
+              + stat        = "Sum"
+                # (1 unchanged attribute hidden)
+            }
+        }
+      + metric_query {
+          + id          = "requests"
+          + return_data = false
+            # (3 unchanged attributes hidden)
+
+          + metric {
+              + dimensions  = (known after apply)
+              + metric_name = "RequestCount"
+              + namespace   = "AWS/ApplicationELB"
+              + period      = 60
+              + stat        = "Sum"
+                # (1 unchanged attribute hidden)
+            }
+        }
+      + metric_query {
+          + expression  = "IF(requests > 0, 100 * errors / requests, 0)"
+          + id          = "error_rate"
+          + label       = "5xx error rate (%)"
+          + return_data = true
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.unhealthy_targets["notify-svc"] will be created
+  + resource "aws_cloudwatch_metric_alarm" "unhealthy_targets" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "notify-svc has unhealthy ALB targets"
+      + alarm_name                            = "orders-platform-production-notify-svc-unhealthy-targets"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanOrEqualToThreshold"
+      + dimensions                            = (known after apply)
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 3
+      + id                                    = (known after apply)
+      + metric_name                           = "UnHealthyHostCount"
+      + namespace                             = "AWS/ApplicationELB"
+      + ok_actions                            = (known after apply)
+      + period                                = 60
+      + statistic                             = "Maximum"
+      + tags_all                              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + threshold                             = 1
+      + treat_missing_data                    = "breaching"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.unhealthy_targets["orders-api"] will be created
+  + resource "aws_cloudwatch_metric_alarm" "unhealthy_targets" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "orders-api has unhealthy ALB targets"
+      + alarm_name                            = "orders-platform-production-orders-api-unhealthy-targets"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanOrEqualToThreshold"
+      + dimensions                            = (known after apply)
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 3
+      + id                                    = (known after apply)
+      + metric_name                           = "UnHealthyHostCount"
+      + namespace                             = "AWS/ApplicationELB"
+      + ok_actions                            = (known after apply)
+      + period                                = 60
+      + statistic                             = "Maximum"
+      + tags_all                              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + threshold                             = 1
+      + treat_missing_data                    = "breaching"
+    }
+
+  # module.monitoring.aws_sns_topic.alerts will be created
+  + resource "aws_sns_topic" "alerts" {
+      + arn                         = (known after apply)
+      + beginning_archive_time      = (known after apply)
+      + content_based_deduplication = false
+      + fifo_throughput_scope       = (known after apply)
+      + fifo_topic                  = false
+      + id                          = (known after apply)
+      + kms_master_key_id           = "alias/aws/sns"
+      + name                        = "orders-platform-production-alerts"
+      + name_prefix                 = (known after apply)
+      + owner                       = (known after apply)
+      + policy                      = (known after apply)
+      + signature_version           = (known after apply)
+      + tags_all                    = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + tracing_config              = (known after apply)
+    }
+
+  # module.alb.module.acm.aws_acm_certificate.this[0] will be created
+  + resource "aws_acm_certificate" "this" {
+      + arn                       = (known after apply)
+      + domain_name               = "app.orders-platform.com"
+      + domain_validation_options = [
+          + {
+              + domain_name           = "app.orders-platform.com"
+              + resource_record_name  = (known after apply)
+              + resource_record_type  = (known after apply)
+              + resource_record_value = (known after apply)
+            },
+        ]
+      + id                        = (known after apply)
+      + key_algorithm             = (known after apply)
+      + not_after                 = (known after apply)
+      + not_before                = (known after apply)
+      + pending_renewal           = (known after apply)
+      + renewal_eligibility       = (known after apply)
+      + renewal_summary           = (known after apply)
+      + status                    = (known after apply)
+      + subject_alternative_names = [
+          + "app.orders-platform.com",
+        ]
+      + tags_all                  = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + type                      = (known after apply)
+      + validation_emails         = (known after apply)
+      + validation_method         = "DNS"
+
+      + options {
+          + certificate_transparency_logging_preference = "ENABLED"
+        }
+    }
+
+  # module.alb.module.acm.aws_acm_certificate_validation.this[0] will be created
+  + resource "aws_acm_certificate_validation" "this" {
+      + certificate_arn         = (known after apply)
+      + id                      = (known after apply)
+      + validation_record_fqdns = (known after apply)
+
+      + timeouts {}
+    }
+
+  # module.alb.module.acm.aws_route53_record.validation[0] will be created
+  + resource "aws_route53_record" "validation" {
+      + allow_overwrite = true
+      + fqdn            = (known after apply)
+      + id              = (known after apply)
+      + name            = (known after apply)
+      + records         = (known after apply)
+      + ttl             = 60
+      + type            = (known after apply)
+      + zone_id         = (known after apply)
+    }
+
+  # module.alb.module.alb.aws_lb.this[0] will be created
+  + resource "aws_lb" "this" {
+      + arn                                                          = (known after apply)
+      + arn_suffix                                                   = (known after apply)
+      + client_keep_alive                                            = 3600
+      + desync_mitigation_mode                                       = "defensive"
+      + dns_name                                                     = (known after apply)
+      + drop_invalid_header_fields                                   = true
+      + enable_deletion_protection                                   = true
+      + enable_http2                                                 = true
+      + enable_tls_version_and_cipher_suite_headers                  = false
+      + enable_waf_fail_open                                         = false
+      + enable_xff_client_port                                       = false
+      + enable_zonal_shift                                           = false
+      + enforce_security_group_inbound_rules_on_private_link_traffic = (known after apply)
+      + id                                                           = (known after apply)
+      + idle_timeout                                                 = 60
+      + internal                                                     = (known after apply)
+      + ip_address_type                                              = (known after apply)
+      + load_balancer_type                                           = "application"
+      + name                                                         = "orders-platform-production"
+      + name_prefix                                                  = (known after apply)
+      + preserve_host_header                                         = false
+      + security_groups                                              = (known after apply)
+      + subnets                                                      = (known after apply)
+      + tags                                                         = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all                                                     = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+      + vpc_id                                                       = (known after apply)
+      + xff_header_processing_mode                                   = "append"
+      + zone_id                                                      = (known after apply)
+
+      + subnet_mapping (known after apply)
+
+      + timeouts {}
+    }
+
+  # module.alb.module.alb.aws_lb_listener.this["http-redirect"] will be created
+  + resource "aws_lb_listener" "this" {
+      + arn                                                                   = (known after apply)
+      + id                                                                    = (known after apply)
+      + load_balancer_arn                                                     = (known after apply)
+      + port                                                                  = 80
+      + protocol                                                              = "HTTP"
+      + routing_http_request_x_amzn_mtls_clientcert_header_name               = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_issuer_header_name        = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_leaf_header_name          = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_serial_number_header_name = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_subject_header_name       = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_validity_header_name      = (known after apply)
+      + routing_http_request_x_amzn_tls_cipher_suite_header_name              = (known after apply)
+      + routing_http_request_x_amzn_tls_version_header_name                   = (known after apply)
+      + routing_http_response_access_control_allow_credentials_header_value   = (known after apply)
+      + routing_http_response_access_control_allow_headers_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_methods_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_origin_header_value        = (known after apply)
+      + routing_http_response_access_control_expose_headers_header_value      = (known after apply)
+      + routing_http_response_access_control_max_age_header_value             = (known after apply)
+      + routing_http_response_content_security_policy_header_value            = (known after apply)
+      + routing_http_response_server_enabled                                  = (known after apply)
+      + routing_http_response_strict_transport_security_header_value          = (known after apply)
+      + routing_http_response_x_content_type_options_header_value             = (known after apply)
+      + routing_http_response_x_frame_options_header_value                    = (known after apply)
+      + ssl_policy                                                            = (known after apply)
+      + tags                                                                  = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all                                                              = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+      + tcp_idle_timeout_seconds                                              = (known after apply)
+
+      + default_action {
+          + order = (known after apply)
+          + type  = "redirect"
+
+          + redirect {
+              + host        = "#{host}"
+              + path        = "/#{path}"
+              + port        = "443"
+              + protocol    = "HTTPS"
+              + query       = "#{query}"
+              + status_code = "HTTP_301"
+            }
+        }
+
+      + mutual_authentication (known after apply)
+    }
+
+  # module.alb.module.alb.aws_lb_listener.this["https"] will be created
+  + resource "aws_lb_listener" "this" {
+      + arn                                                                   = (known after apply)
+      + certificate_arn                                                       = (known after apply)
+      + id                                                                    = (known after apply)
+      + load_balancer_arn                                                     = (known after apply)
+      + port                                                                  = 443
+      + protocol                                                              = "HTTPS"
+      + routing_http_request_x_amzn_mtls_clientcert_header_name               = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_issuer_header_name        = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_leaf_header_name          = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_serial_number_header_name = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_subject_header_name       = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_validity_header_name      = (known after apply)
+      + routing_http_request_x_amzn_tls_cipher_suite_header_name              = (known after apply)
+      + routing_http_request_x_amzn_tls_version_header_name                   = (known after apply)
+      + routing_http_response_access_control_allow_credentials_header_value   = (known after apply)
+      + routing_http_response_access_control_allow_headers_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_methods_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_origin_header_value        = (known after apply)
+      + routing_http_response_access_control_expose_headers_header_value      = (known after apply)
+      + routing_http_response_access_control_max_age_header_value             = (known after apply)
+      + routing_http_response_content_security_policy_header_value            = (known after apply)
+      + routing_http_response_server_enabled                                  = (known after apply)
+      + routing_http_response_strict_transport_security_header_value          = (known after apply)
+      + routing_http_response_x_content_type_options_header_value             = (known after apply)
+      + routing_http_response_x_frame_options_header_value                    = (known after apply)
+      + ssl_policy                                                            = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+      + tags                                                                  = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all                                                              = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+      + tcp_idle_timeout_seconds                                              = (known after apply)
+
+      + default_action {
+          + order = (known after apply)
+          + type  = "fixed-response"
+
+          + fixed_response {
+              + content_type = "application/json"
+              + message_body = jsonencode(
+                    {
+                      + error = "not found"
+                    }
+                )
+              + status_code  = "404"
+            }
+        }
+
+      + mutual_authentication (known after apply)
+    }
+
+  # module.alb.module.alb.aws_lb_listener_rule.this["https/notify"] will be created
+  + resource "aws_lb_listener_rule" "this" {
+      + arn          = (known after apply)
+      + id           = (known after apply)
+      + listener_arn = (known after apply)
+      + priority     = 20
+      + tags         = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all     = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+
+      + action {
+          + order            = (known after apply)
+          + target_group_arn = (known after apply)
+          + type             = "forward"
+        }
+
+      + condition {
+          + path_pattern {
+              + values = [
+                  + "/notify",
+                  + "/notify/*",
+                ]
+            }
+        }
+    }
+
+  # module.alb.module.alb.aws_lb_listener_rule.this["https/orders"] will be created
+  + resource "aws_lb_listener_rule" "this" {
+      + arn          = (known after apply)
+      + id           = (known after apply)
+      + listener_arn = (known after apply)
+      + priority     = 10
+      + tags         = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all     = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+
+      + action {
+          + order            = (known after apply)
+          + target_group_arn = (known after apply)
+          + type             = "forward"
+        }
+
+      + condition {
+          + path_pattern {
+              + values = [
+                  + "/orders",
+                  + "/orders/*",
+                ]
+            }
+        }
+    }
+
+  # module.alb.module.alb.aws_lb_target_group.this["notify-svc"] will be created
+  + resource "aws_lb_target_group" "this" {
+      + arn                                = (known after apply)
+      + arn_suffix                         = (known after apply)
+      + connection_termination             = (known after apply)
+      + deregistration_delay               = "30"
+      + id                                 = (known after apply)
+      + ip_address_type                    = (known after apply)
+      + lambda_multi_value_headers_enabled = false
+      + load_balancer_arns                 = (known after apply)
+      + load_balancing_algorithm_type      = (known after apply)
+      + load_balancing_anomaly_mitigation  = (known after apply)
+      + load_balancing_cross_zone_enabled  = (known after apply)
+      + name                               = "production-notify-svc"
+      + name_prefix                        = (known after apply)
+      + port                               = 3000
+      + preserve_client_ip                 = (known after apply)
+      + protocol                           = "HTTP"
+      + protocol_version                   = (known after apply)
+      + proxy_protocol_v2                  = false
+      + slow_start                         = 0
+      + tags                               = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all                           = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+      + target_type                        = "ip"
+      + vpc_id                             = (known after apply)
+
+      + health_check {
+          + enabled             = true
+          + healthy_threshold   = 2
+          + interval            = 15
+          + matcher             = "200"
+          + path                = "/health"
+          + port                = "traffic-port"
+          + protocol            = "HTTP"
+          + timeout             = 5
+          + unhealthy_threshold = 3
+        }
+
+      + stickiness (known after apply)
+
+      + target_failover (known after apply)
+
+      + target_group_health (known after apply)
+
+      + target_health_state (known after apply)
+    }
+
+  # module.alb.module.alb.aws_lb_target_group.this["orders-api"] will be created
+  + resource "aws_lb_target_group" "this" {
+      + arn                                = (known after apply)
+      + arn_suffix                         = (known after apply)
+      + connection_termination             = (known after apply)
+      + deregistration_delay               = "30"
+      + id                                 = (known after apply)
+      + ip_address_type                    = (known after apply)
+      + lambda_multi_value_headers_enabled = false
+      + load_balancer_arns                 = (known after apply)
+      + load_balancing_algorithm_type      = (known after apply)
+      + load_balancing_anomaly_mitigation  = (known after apply)
+      + load_balancing_cross_zone_enabled  = (known after apply)
+      + name                               = "production-orders-api"
+      + name_prefix                        = (known after apply)
+      + port                               = 8000
+      + preserve_client_ip                 = (known after apply)
+      + protocol                           = "HTTP"
+      + protocol_version                   = (known after apply)
+      + proxy_protocol_v2                  = false
+      + slow_start                         = 0
+      + tags                               = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all                           = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+      + target_type                        = "ip"
+      + vpc_id                             = (known after apply)
+
+      + health_check {
+          + enabled             = true
+          + healthy_threshold   = 2
+          + interval            = 15
+          + matcher             = "200"
+          + path                = "/health"
+          + port                = "traffic-port"
+          + protocol            = "HTTP"
+          + timeout             = 5
+          + unhealthy_threshold = 3
+        }
+
+      + stickiness (known after apply)
+
+      + target_failover (known after apply)
+
+      + target_group_health (known after apply)
+
+      + target_health_state (known after apply)
+    }
+
+  # module.alb.module.alb.aws_security_group.this[0] will be created
+  + resource "aws_security_group" "this" {
+      + arn                    = (known after apply)
+      + description            = "Security group for orders-platform-production application load balancer"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = "orders-platform-production-"
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all               = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.alb.module.alb.aws_vpc_security_group_egress_rule.this["to_notify_svc"] will be created
+  + resource "aws_vpc_security_group_egress_rule" "this" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.20.0.0/16"
+      + description            = "To notify-svc tasks in the VPC"
+      + from_port              = 3000
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags                   = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all               = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+      + to_port                = 3000
+    }
+
+  # module.alb.module.alb.aws_vpc_security_group_egress_rule.this["to_orders_api"] will be created
+  + resource "aws_vpc_security_group_egress_rule" "this" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.20.0.0/16"
+      + description            = "To orders-api tasks in the VPC"
+      + from_port              = 8000
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags                   = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all               = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+      + to_port                = 8000
+    }
+
+  # module.alb.module.alb.aws_vpc_security_group_ingress_rule.this["http"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "this" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "HTTP (redirected to HTTPS)"
+      + from_port              = 80
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags                   = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all               = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+      + to_port                = 80
+    }
+
+  # module.alb.module.alb.aws_vpc_security_group_ingress_rule.this["https"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "this" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "HTTPS"
+      + from_port              = 443
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags                   = {
+          + "terraform-aws-modules" = "alb"
+        }
+      + tags_all               = {
+          + "Environment"           = "production"
+          + "ManagedBy"             = "terraform"
+          + "Project"               = "orders-platform"
+          + "terraform-aws-modules" = "alb"
+        }
+      + to_port                = 443
+    }
+
+  # module.compute.module.ecs_cluster.aws_ecs_cluster.this[0] will be created
+  + resource "aws_ecs_cluster" "this" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + name     = "orders-platform-production"
+      + tags_all = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+
+      + setting {
+          + name  = "containerInsights"
+          + value = "disabled"
+        }
+    }
+
+  # module.compute.module.ecs_cluster.aws_ecs_cluster_capacity_providers.this[0] will be created
+  + resource "aws_ecs_cluster_capacity_providers" "this" {
+      + capacity_providers = [
+          + "FARGATE",
+        ]
+      + cluster_name       = "orders-platform-production"
+      + id                 = (known after apply)
+
+      + default_capacity_provider_strategy {
+          + base              = 0
+          + capacity_provider = "FARGATE"
+          + weight            = 100
+        }
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].data.aws_ecs_task_definition.this[0] will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "aws_ecs_task_definition" "this" {
+      + arn                      = (known after apply)
+      + arn_without_revision     = (known after apply)
+      + container_definitions    = (known after apply)
+      + cpu                      = (known after apply)
+      + enable_fault_injection   = (known after apply)
+      + ephemeral_storage        = (known after apply)
+      + execution_role_arn       = (known after apply)
+      + family                   = (known after apply)
+      + id                       = (known after apply)
+      + inference_accelerator    = (known after apply)
+      + ipc_mode                 = (known after apply)
+      + memory                   = (known after apply)
+      + network_mode             = (known after apply)
+      + pid_mode                 = (known after apply)
+      + placement_constraints    = (known after apply)
+      + proxy_configuration      = (known after apply)
+      + requires_compatibilities = (known after apply)
+      + revision                 = (known after apply)
+      + runtime_platform         = (known after apply)
+      + status                   = (known after apply)
+      + task_definition          = "orders-platform-production-notify-svc"
+      + task_role_arn            = (known after apply)
+      + volume                   = (known after apply)
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].data.aws_subnet.this[0] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_subnet" "this" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = (known after apply)
+      + availability_zone                              = (known after apply)
+      + availability_zone_id                           = (known after apply)
+      + available_ip_address_count                     = (known after apply)
+      + cidr_block                                     = (known after apply)
+      + customer_owned_ipv4_pool                       = (known after apply)
+      + default_for_az                                 = (known after apply)
+      + enable_dns64                                   = (known after apply)
+      + enable_lni_at_device_index                     = (known after apply)
+      + enable_resource_name_dns_a_record_on_launch    = (known after apply)
+      + enable_resource_name_dns_aaaa_record_on_launch = (known after apply)
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = (known after apply)
+      + map_customer_owned_ip_on_launch                = (known after apply)
+      + map_public_ip_on_launch                        = (known after apply)
+      + outpost_arn                                    = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + state                                          = (known after apply)
+      + tags                                           = (known after apply)
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].aws_ecs_service.this[0] will be created
+  + resource "aws_ecs_service" "this" {
+      + availability_zone_rebalancing      = "DISABLED"
+      + cluster                            = (known after apply)
+      + deployment_maximum_percent         = 200
+      + deployment_minimum_healthy_percent = 100
+      + desired_count                      = 3
+      + enable_ecs_managed_tags            = true
+      + enable_execute_command             = false
+      + force_new_deployment               = true
+      + health_check_grace_period_seconds  = 30
+      + iam_role                           = (known after apply)
+      + id                                 = (known after apply)
+      + launch_type                        = "FARGATE"
+      + name                               = "orders-platform-production-notify-svc"
+      + platform_version                   = (known after apply)
+      + scheduling_strategy                = "REPLICA"
+      + tags_all                           = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + task_definition                    = (known after apply)
+      + triggers                           = (known after apply)
+      + wait_for_steady_state              = false
+
+      + deployment_circuit_breaker {
+          + enable   = true
+          + rollback = true
+        }
+
+      + load_balancer {
+          + container_name   = "notify-svc"
+          + container_port   = 3000
+          + target_group_arn = (known after apply)
+            # (1 unchanged attribute hidden)
+        }
+
+      + network_configuration {
+          + assign_public_ip = false
+          + security_groups  = (known after apply)
+          + subnets          = (known after apply)
+        }
+
+      + timeouts {}
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].aws_ecs_task_definition.this[0] will be created
+  + resource "aws_ecs_task_definition" "this" {
+      + arn                      = (known after apply)
+      + arn_without_revision     = (known after apply)
+      + container_definitions    = jsonencode(
+            [
+              + {
+                  + environment            = [
+                      + {
+                          + name  = "PORT"
+                          + value = "3000"
+                        },
+                    ]
+                  + essential              = true
+                  + image                  = "<account-id>.dkr.ecr.us-east-1.amazonaws.com/orders-platform/notify-svc:initial"
+                  + interactive            = false
+                  + linuxParameters        = {
+                      + capabilities       = {
+                          + drop = [
+                              + "ALL",
+                            ]
+                        }
+                      + initProcessEnabled = false
+                    }
+                  + logConfiguration       = {
+                      + logDriver = "awslogs"
+                      + options   = {
+                          + awslogs-group         = "/ecs/orders-platform-production/notify-svc"
+                          + awslogs-region        = "us-east-1"
+                          + awslogs-stream-prefix = "ecs"
+                        }
+                    }
+                  + mountPoints            = []
+                  + name                   = "notify-svc"
+                  + portMappings           = [
+                      + {
+                          + containerPort = 3000
+                          + name          = "http"
+                          + protocol      = "tcp"
+                        },
+                    ]
+                  + privileged             = false
+                  + pseudoTerminal         = false
+                  + readonlyRootFilesystem = true
+                  + startTimeout           = 30
+                  + stopTimeout            = 120
+                  + systemControls         = []
+                  + user                   = "1000"
+                  + volumesFrom            = []
+                },
+            ]
+        )
+      + cpu                      = "256"
+      + enable_fault_injection   = (known after apply)
+      + execution_role_arn       = (known after apply)
+      + family                   = "orders-platform-production-notify-svc"
+      + id                       = (known after apply)
+      + memory                   = "512"
+      + network_mode             = "awsvpc"
+      + requires_compatibilities = [
+          + "FARGATE",
+        ]
+      + revision                 = (known after apply)
+      + skip_destroy             = false
+      + tags_all                 = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + task_role_arn            = (known after apply)
+      + track_latest             = false
+
+      + runtime_platform {
+          + cpu_architecture        = "X86_64"
+          + operating_system_family = "LINUX"
+        }
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].aws_iam_policy.task_exec[0] will be created
+  + resource "aws_iam_policy" "task_exec" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + description      = "Task execution role IAM policy"
+      + id               = (known after apply)
+      + name             = (known after apply)
+      + name_prefix      = "orders-platform-production-notify-svc-"
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "logs:PutLogEvents",
+                          + "logs:CreateLogStream",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "*"
+                      + Sid      = "Logs"
+                    },
+                  + {
+                      + Action   = [
+                          + "ecr:GetDownloadUrlForLayer",
+                          + "ecr:GetAuthorizationToken",
+                          + "ecr:BatchGetImage",
+                          + "ecr:BatchCheckLayerAvailability",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "*"
+                      + Sid      = "ECR"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].aws_iam_role.task_exec[0] will be created
+  + resource "aws_iam_role" "task_exec" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "ecs-tasks.amazonaws.com"
+                        }
+                      + Sid       = "ECSTaskExecutionAssumeRole"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + description           = "Task execution role for orders-platform-production-notify-svc"
+      + force_detach_policies = true
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = (known after apply)
+      + name_prefix           = "orders-platform-production-notify-svc-"
+      + path                  = "/"
+      + tags_all              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].aws_iam_role.tasks[0] will be created
+  + resource "aws_iam_role" "tasks" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Condition = {
+                          + ArnLike      = {
+                              + "aws:SourceArn" = "arn:aws:ecs:us-east-1:<account-id>:*"
+                            }
+                          + StringEquals = {
+                              + "aws:SourceAccount" = "<account-id>"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "ecs-tasks.amazonaws.com"
+                        }
+                      + Sid       = "ECSTasksAssumeRole"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = true
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = (known after apply)
+      + name_prefix           = "orders-platform-production-notify-svc-"
+      + path                  = "/"
+      + tags_all              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].aws_iam_role_policy_attachment.task_exec[0] will be created
+  + resource "aws_iam_role_policy_attachment" "task_exec" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = (known after apply)
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].aws_security_group.this[0] will be created
+  + resource "aws_security_group" "this" {
+      + arn                    = (known after apply)
+      + description            = "Managed by Terraform"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = "orders-platform-production-notify-svc-"
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "orders-platform-production-notify-svc"
+        }
+      + tags_all               = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-notify-svc"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].aws_security_group_rule.this["all_egress"] will be created
+  + resource "aws_security_group_rule" "this" {
+      + cidr_blocks              = [
+          + "0.0.0.0/0",
+        ]
+      + description              = "ECR, Secrets Manager, CloudWatch Logs (via NAT) and RDS"
+      + from_port                = 0
+      + id                       = (known after apply)
+      + protocol                 = "-1"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 0
+      + type                     = "egress"
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].aws_security_group_rule.this["from_alb"] will be created
+  + resource "aws_security_group_rule" "this" {
+      + description              = "App traffic only from the ALB"
+      + from_port                = 3000
+      + id                       = (known after apply)
+      + protocol                 = "tcp"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 3000
+      + type                     = "ingress"
+    }
+
+  # module.compute.module.ecs_service["orders-api"].data.aws_ecs_task_definition.this[0] will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "aws_ecs_task_definition" "this" {
+      + arn                      = (known after apply)
+      + arn_without_revision     = (known after apply)
+      + container_definitions    = (known after apply)
+      + cpu                      = (known after apply)
+      + enable_fault_injection   = (known after apply)
+      + ephemeral_storage        = (known after apply)
+      + execution_role_arn       = (known after apply)
+      + family                   = (known after apply)
+      + id                       = (known after apply)
+      + inference_accelerator    = (known after apply)
+      + ipc_mode                 = (known after apply)
+      + memory                   = (known after apply)
+      + network_mode             = (known after apply)
+      + pid_mode                 = (known after apply)
+      + placement_constraints    = (known after apply)
+      + proxy_configuration      = (known after apply)
+      + requires_compatibilities = (known after apply)
+      + revision                 = (known after apply)
+      + runtime_platform         = (known after apply)
+      + status                   = (known after apply)
+      + task_definition          = "orders-platform-production-orders-api"
+      + task_role_arn            = (known after apply)
+      + volume                   = (known after apply)
+    }
+
+  # module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.task_exec[0] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "task_exec" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "logs:CreateLogStream",
+              + "logs:PutLogEvents",
+            ]
+          + resources = [
+              + "*",
+            ]
+          + sid       = "Logs"
+        }
+      + statement {
+          + actions   = [
+              + "ecr:BatchCheckLayerAvailability",
+              + "ecr:BatchGetImage",
+              + "ecr:GetAuthorizationToken",
+              + "ecr:GetDownloadUrlForLayer",
+            ]
+          + resources = [
+              + "*",
+            ]
+          + sid       = "ECR"
+        }
+      + statement {
+          + actions   = [
+              + "secretsmanager:GetSecretValue",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "GetSecrets"
+        }
+    }
+
+  # module.compute.module.ecs_service["orders-api"].data.aws_subnet.this[0] will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_subnet" "this" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = (known after apply)
+      + availability_zone                              = (known after apply)
+      + availability_zone_id                           = (known after apply)
+      + available_ip_address_count                     = (known after apply)
+      + cidr_block                                     = (known after apply)
+      + customer_owned_ipv4_pool                       = (known after apply)
+      + default_for_az                                 = (known after apply)
+      + enable_dns64                                   = (known after apply)
+      + enable_lni_at_device_index                     = (known after apply)
+      + enable_resource_name_dns_a_record_on_launch    = (known after apply)
+      + enable_resource_name_dns_aaaa_record_on_launch = (known after apply)
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = (known after apply)
+      + map_customer_owned_ip_on_launch                = (known after apply)
+      + map_public_ip_on_launch                        = (known after apply)
+      + outpost_arn                                    = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + state                                          = (known after apply)
+      + tags                                           = (known after apply)
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.compute.module.ecs_service["orders-api"].aws_ecs_service.this[0] will be created
+  + resource "aws_ecs_service" "this" {
+      + availability_zone_rebalancing      = "DISABLED"
+      + cluster                            = (known after apply)
+      + deployment_maximum_percent         = 200
+      + deployment_minimum_healthy_percent = 100
+      + desired_count                      = 3
+      + enable_ecs_managed_tags            = true
+      + enable_execute_command             = false
+      + force_new_deployment               = true
+      + health_check_grace_period_seconds  = 30
+      + iam_role                           = (known after apply)
+      + id                                 = (known after apply)
+      + launch_type                        = "FARGATE"
+      + name                               = "orders-platform-production-orders-api"
+      + platform_version                   = (known after apply)
+      + scheduling_strategy                = "REPLICA"
+      + tags_all                           = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + task_definition                    = (known after apply)
+      + triggers                           = (known after apply)
+      + wait_for_steady_state              = false
+
+      + deployment_circuit_breaker {
+          + enable   = true
+          + rollback = true
+        }
+
+      + load_balancer {
+          + container_name   = "orders-api"
+          + container_port   = 8000
+          + target_group_arn = (known after apply)
+            # (1 unchanged attribute hidden)
+        }
+
+      + network_configuration {
+          + assign_public_ip = false
+          + security_groups  = (known after apply)
+          + subnets          = (known after apply)
+        }
+
+      + timeouts {}
+    }
+
+  # module.compute.module.ecs_service["orders-api"].aws_ecs_task_definition.this[0] will be created
+  + resource "aws_ecs_task_definition" "this" {
+      + arn                      = (known after apply)
+      + arn_without_revision     = (known after apply)
+      + container_definitions    = (known after apply)
+      + cpu                      = "512"
+      + enable_fault_injection   = (known after apply)
+      + execution_role_arn       = (known after apply)
+      + family                   = "orders-platform-production-orders-api"
+      + id                       = (known after apply)
+      + memory                   = "1024"
+      + network_mode             = "awsvpc"
+      + requires_compatibilities = [
+          + "FARGATE",
+        ]
+      + revision                 = (known after apply)
+      + skip_destroy             = false
+      + tags_all                 = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + task_role_arn            = (known after apply)
+      + track_latest             = false
+
+      + runtime_platform {
+          + cpu_architecture        = "X86_64"
+          + operating_system_family = "LINUX"
+        }
+
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # module.compute.module.ecs_service["orders-api"].aws_iam_policy.task_exec[0] will be created
+  + resource "aws_iam_policy" "task_exec" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + description      = "Task execution role IAM policy"
+      + id               = (known after apply)
+      + name             = (known after apply)
+      + name_prefix      = "orders-platform-production-orders-api-"
+      + path             = "/"
+      + policy           = (known after apply)
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+    }
+
+  # module.compute.module.ecs_service["orders-api"].aws_iam_role.task_exec[0] will be created
+  + resource "aws_iam_role" "task_exec" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "ecs-tasks.amazonaws.com"
+                        }
+                      + Sid       = "ECSTaskExecutionAssumeRole"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + description           = "Task execution role for orders-platform-production-orders-api"
+      + force_detach_policies = true
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = (known after apply)
+      + name_prefix           = "orders-platform-production-orders-api-"
+      + path                  = "/"
+      + tags_all              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.compute.module.ecs_service["orders-api"].aws_iam_role.tasks[0] will be created
+  + resource "aws_iam_role" "tasks" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Condition = {
+                          + ArnLike      = {
+                              + "aws:SourceArn" = "arn:aws:ecs:us-east-1:<account-id>:*"
+                            }
+                          + StringEquals = {
+                              + "aws:SourceAccount" = "<account-id>"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "ecs-tasks.amazonaws.com"
+                        }
+                      + Sid       = "ECSTasksAssumeRole"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = true
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = (known after apply)
+      + name_prefix           = "orders-platform-production-orders-api-"
+      + path                  = "/"
+      + tags_all              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.compute.module.ecs_service["orders-api"].aws_iam_role_policy_attachment.task_exec[0] will be created
+  + resource "aws_iam_role_policy_attachment" "task_exec" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = (known after apply)
+    }
+
+  # module.compute.module.ecs_service["orders-api"].aws_security_group.this[0] will be created
+  + resource "aws_security_group" "this" {
+      + arn                    = (known after apply)
+      + description            = "Managed by Terraform"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = "orders-platform-production-orders-api-"
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "orders-platform-production-orders-api"
+        }
+      + tags_all               = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-orders-api"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.compute.module.ecs_service["orders-api"].aws_security_group_rule.this["all_egress"] will be created
+  + resource "aws_security_group_rule" "this" {
+      + cidr_blocks              = [
+          + "0.0.0.0/0",
+        ]
+      + description              = "ECR, Secrets Manager, CloudWatch Logs (via NAT) and RDS"
+      + from_port                = 0
+      + id                       = (known after apply)
+      + protocol                 = "-1"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 0
+      + type                     = "egress"
+    }
+
+  # module.compute.module.ecs_service["orders-api"].aws_security_group_rule.this["from_alb"] will be created
+  + resource "aws_security_group_rule" "this" {
+      + description              = "App traffic only from the ALB"
+      + from_port                = 8000
+      + id                       = (known after apply)
+      + protocol                 = "tcp"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 8000
+      + type                     = "ingress"
+    }
+
+  # module.networking.module.vpc.aws_db_subnet_group.database[0] will be created
+  + resource "aws_db_subnet_group" "database" {
+      + arn                     = (known after apply)
+      + description             = "Database subnet group for orders-platform-production"
+      + id                      = (known after apply)
+      + name                    = "orders-platform-production"
+      + name_prefix             = (known after apply)
+      + subnet_ids              = (known after apply)
+      + supported_network_types = (known after apply)
+      + tags                    = {
+          + "Name" = "orders-platform-production"
+        }
+      + tags_all                = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                  = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_default_network_acl.this[0] will be created
+  + resource "aws_default_network_acl" "this" {
+      + arn                    = (known after apply)
+      + default_network_acl_id = (known after apply)
+      + id                     = (known after apply)
+      + owner_id               = (known after apply)
+      + tags                   = {
+          + "Name" = "orders-platform-production-default"
+        }
+      + tags_all               = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-default"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                 = (known after apply)
+
+      + egress {
+          + action          = "allow"
+          + from_port       = 0
+          + ipv6_cidr_block = "::/0"
+          + protocol        = "-1"
+          + rule_no         = 101
+          + to_port         = 0
+            # (1 unchanged attribute hidden)
+        }
+      + egress {
+          + action          = "allow"
+          + cidr_block      = "0.0.0.0/0"
+          + from_port       = 0
+          + protocol        = "-1"
+          + rule_no         = 100
+          + to_port         = 0
+            # (1 unchanged attribute hidden)
+        }
+
+      + ingress {
+          + action          = "allow"
+          + from_port       = 0
+          + ipv6_cidr_block = "::/0"
+          + protocol        = "-1"
+          + rule_no         = 101
+          + to_port         = 0
+            # (1 unchanged attribute hidden)
+        }
+      + ingress {
+          + action          = "allow"
+          + cidr_block      = "0.0.0.0/0"
+          + from_port       = 0
+          + protocol        = "-1"
+          + rule_no         = 100
+          + to_port         = 0
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # module.networking.module.vpc.aws_default_route_table.default[0] will be created
+  + resource "aws_default_route_table" "default" {
+      + arn                    = (known after apply)
+      + default_route_table_id = (known after apply)
+      + id                     = (known after apply)
+      + owner_id               = (known after apply)
+      + route                  = (known after apply)
+      + tags                   = {
+          + "Name" = "orders-platform-production-default"
+        }
+      + tags_all               = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-default"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                 = (known after apply)
+
+      + timeouts {
+          + create = "5m"
+          + update = "5m"
+        }
+    }
+
+  # module.networking.module.vpc.aws_default_security_group.this[0] will be created
+  + resource "aws_default_security_group" "this" {
+      + arn                    = (known after apply)
+      + description            = (known after apply)
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "orders-platform-production-default"
+        }
+      + tags_all               = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-default"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_eip.nat[0] will be created
+  + resource "aws_eip" "nat" {
+      + allocation_id        = (known after apply)
+      + arn                  = (known after apply)
+      + association_id       = (known after apply)
+      + carrier_ip           = (known after apply)
+      + customer_owned_ip    = (known after apply)
+      + domain               = "vpc"
+      + id                   = (known after apply)
+      + instance             = (known after apply)
+      + ipam_pool_id         = (known after apply)
+      + network_border_group = (known after apply)
+      + network_interface    = (known after apply)
+      + private_dns          = (known after apply)
+      + private_ip           = (known after apply)
+      + ptr_record           = (known after apply)
+      + public_dns           = (known after apply)
+      + public_ip            = (known after apply)
+      + public_ipv4_pool     = (known after apply)
+      + tags                 = {
+          + "Name" = "orders-platform-production-us-east-1a"
+        }
+      + tags_all             = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-us-east-1a"
+          + "Project"     = "orders-platform"
+        }
+      + vpc                  = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_eip.nat[1] will be created
+  + resource "aws_eip" "nat" {
+      + allocation_id        = (known after apply)
+      + arn                  = (known after apply)
+      + association_id       = (known after apply)
+      + carrier_ip           = (known after apply)
+      + customer_owned_ip    = (known after apply)
+      + domain               = "vpc"
+      + id                   = (known after apply)
+      + instance             = (known after apply)
+      + ipam_pool_id         = (known after apply)
+      + network_border_group = (known after apply)
+      + network_interface    = (known after apply)
+      + private_dns          = (known after apply)
+      + private_ip           = (known after apply)
+      + ptr_record           = (known after apply)
+      + public_dns           = (known after apply)
+      + public_ip            = (known after apply)
+      + public_ipv4_pool     = (known after apply)
+      + tags                 = {
+          + "Name" = "orders-platform-production-us-east-1b"
+        }
+      + tags_all             = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-us-east-1b"
+          + "Project"     = "orders-platform"
+        }
+      + vpc                  = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_internet_gateway.this[0] will be created
+  + resource "aws_internet_gateway" "this" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + owner_id = (known after apply)
+      + tags     = {
+          + "Name" = "orders-platform-production"
+        }
+      + tags_all = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id   = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_nat_gateway.this[0] will be created
+  + resource "aws_nat_gateway" "this" {
+      + allocation_id                      = (known after apply)
+      + association_id                     = (known after apply)
+      + connectivity_type                  = "public"
+      + id                                 = (known after apply)
+      + network_interface_id               = (known after apply)
+      + private_ip                         = (known after apply)
+      + public_ip                          = (known after apply)
+      + secondary_private_ip_address_count = (known after apply)
+      + secondary_private_ip_addresses     = (known after apply)
+      + subnet_id                          = (known after apply)
+      + tags                               = {
+          + "Name" = "orders-platform-production-us-east-1a"
+        }
+      + tags_all                           = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-us-east-1a"
+          + "Project"     = "orders-platform"
+        }
+    }
+
+  # module.networking.module.vpc.aws_nat_gateway.this[1] will be created
+  + resource "aws_nat_gateway" "this" {
+      + allocation_id                      = (known after apply)
+      + association_id                     = (known after apply)
+      + connectivity_type                  = "public"
+      + id                                 = (known after apply)
+      + network_interface_id               = (known after apply)
+      + private_ip                         = (known after apply)
+      + public_ip                          = (known after apply)
+      + secondary_private_ip_address_count = (known after apply)
+      + secondary_private_ip_addresses     = (known after apply)
+      + subnet_id                          = (known after apply)
+      + tags                               = {
+          + "Name" = "orders-platform-production-us-east-1b"
+        }
+      + tags_all                           = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-us-east-1b"
+          + "Project"     = "orders-platform"
+        }
+    }
+
+  # module.networking.module.vpc.aws_route.private_nat_gateway[0] will be created
+  + resource "aws_route" "private_nat_gateway" {
+      + destination_cidr_block = "0.0.0.0/0"
+      + id                     = (known after apply)
+      + instance_id            = (known after apply)
+      + instance_owner_id      = (known after apply)
+      + nat_gateway_id         = (known after apply)
+      + network_interface_id   = (known after apply)
+      + origin                 = (known after apply)
+      + route_table_id         = (known after apply)
+      + state                  = (known after apply)
+
+      + timeouts {
+          + create = "5m"
+        }
+    }
+
+  # module.networking.module.vpc.aws_route.private_nat_gateway[1] will be created
+  + resource "aws_route" "private_nat_gateway" {
+      + destination_cidr_block = "0.0.0.0/0"
+      + id                     = (known after apply)
+      + instance_id            = (known after apply)
+      + instance_owner_id      = (known after apply)
+      + nat_gateway_id         = (known after apply)
+      + network_interface_id   = (known after apply)
+      + origin                 = (known after apply)
+      + route_table_id         = (known after apply)
+      + state                  = (known after apply)
+
+      + timeouts {
+          + create = "5m"
+        }
+    }
+
+  # module.networking.module.vpc.aws_route.public_internet_gateway[0] will be created
+  + resource "aws_route" "public_internet_gateway" {
+      + destination_cidr_block = "0.0.0.0/0"
+      + gateway_id             = (known after apply)
+      + id                     = (known after apply)
+      + instance_id            = (known after apply)
+      + instance_owner_id      = (known after apply)
+      + network_interface_id   = (known after apply)
+      + origin                 = (known after apply)
+      + route_table_id         = (known after apply)
+      + state                  = (known after apply)
+
+      + timeouts {
+          + create = "5m"
+        }
+    }
+
+  # module.networking.module.vpc.aws_route_table.database[0] will be created
+  + resource "aws_route_table" "database" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = (known after apply)
+      + tags             = {
+          + "Name" = "orders-platform-production-db-us-east-1a"
+        }
+      + tags_all         = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-db-us-east-1a"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_route_table.database[1] will be created
+  + resource "aws_route_table" "database" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = (known after apply)
+      + tags             = {
+          + "Name" = "orders-platform-production-db-us-east-1b"
+        }
+      + tags_all         = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-db-us-east-1b"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_route_table.private[0] will be created
+  + resource "aws_route_table" "private" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = (known after apply)
+      + tags             = {
+          + "Name" = "orders-platform-production-private-us-east-1a"
+        }
+      + tags_all         = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-private-us-east-1a"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_route_table.private[1] will be created
+  + resource "aws_route_table" "private" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = (known after apply)
+      + tags             = {
+          + "Name" = "orders-platform-production-private-us-east-1b"
+        }
+      + tags_all         = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-private-us-east-1b"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_route_table.public[0] will be created
+  + resource "aws_route_table" "public" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = (known after apply)
+      + tags             = {
+          + "Name" = "orders-platform-production-public"
+        }
+      + tags_all         = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-public"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_route_table_association.database[0] will be created
+  + resource "aws_route_table_association" "database" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_route_table_association.database[1] will be created
+  + resource "aws_route_table_association" "database" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_route_table_association.private[0] will be created
+  + resource "aws_route_table_association" "private" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_route_table_association.private[1] will be created
+  + resource "aws_route_table_association" "private" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_route_table_association.public[0] will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_route_table_association.public[1] will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_subnet.database[0] will be created
+  + resource "aws_subnet" "database" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.21.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "orders-platform-production-db-us-east-1a"
+        }
+      + tags_all                                       = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-db-us-east-1a"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_subnet.database[1] will be created
+  + resource "aws_subnet" "database" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.22.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "orders-platform-production-db-us-east-1b"
+        }
+      + tags_all                                       = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-db-us-east-1b"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_subnet.private[0] will be created
+  + resource "aws_subnet" "private" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.11.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "orders-platform-production-private-us-east-1a"
+        }
+      + tags_all                                       = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-private-us-east-1a"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_subnet.private[1] will be created
+  + resource "aws_subnet" "private" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.12.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "orders-platform-production-private-us-east-1b"
+        }
+      + tags_all                                       = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-private-us-east-1b"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_subnet.public[0] will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.1.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "orders-platform-production-public-us-east-1a"
+        }
+      + tags_all                                       = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-public-us-east-1a"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_subnet.public[1] will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.20.2.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "orders-platform-production-public-us-east-1b"
+        }
+      + tags_all                                       = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production-public-us-east-1b"
+          + "Project"     = "orders-platform"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.networking.module.vpc.aws_vpc.this[0] will be created
+  + resource "aws_vpc" "this" {
+      + arn                                  = (known after apply)
+      + cidr_block                           = "10.20.0.0/16"
+      + default_network_acl_id               = (known after apply)
+      + default_route_table_id               = (known after apply)
+      + default_security_group_id            = (known after apply)
+      + dhcp_options_id                      = (known after apply)
+      + enable_dns_hostnames                 = true
+      + enable_dns_support                   = true
+      + enable_network_address_usage_metrics = (known after apply)
+      + id                                   = (known after apply)
+      + instance_tenancy                     = "default"
+      + ipv6_association_id                  = (known after apply)
+      + ipv6_cidr_block                      = (known after apply)
+      + ipv6_cidr_block_network_border_group = (known after apply)
+      + main_route_table_id                  = (known after apply)
+      + owner_id                             = (known after apply)
+      + tags                                 = {
+          + "Name" = "orders-platform-production"
+        }
+      + tags_all                             = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production"
+          + "Project"     = "orders-platform"
+        }
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].module.container_definition["notify-svc"].aws_cloudwatch_log_group.this[0] will be created
+  + resource "aws_cloudwatch_log_group" "this" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/ecs/orders-platform-production/notify-svc"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 30
+      + skip_destroy      = false
+      + tags_all          = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+    }
+
+  # module.compute.module.ecs_service["orders-api"].module.container_definition["orders-api"].aws_cloudwatch_log_group.this[0] will be created
+  + resource "aws_cloudwatch_log_group" "this" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/ecs/orders-platform-production/orders-api"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 30
+      + skip_destroy      = false
+      + tags_all          = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+    }
+
+  # module.database.module.rds.module.db_instance.aws_cloudwatch_log_group.this["error"] will be created
+  + resource "aws_cloudwatch_log_group" "this" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/aws/rds/instance/orders-platform-production/error"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 30
+      + skip_destroy      = false
+      + tags_all          = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+    }
+
+  # module.database.module.rds.module.db_instance.aws_cloudwatch_log_group.this["slowquery"] will be created
+  + resource "aws_cloudwatch_log_group" "this" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/aws/rds/instance/orders-platform-production/slowquery"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 30
+      + skip_destroy      = false
+      + tags_all          = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+    }
+
+  # module.database.module.rds.module.db_instance.aws_db_instance.this[0] will be created
+  + resource "aws_db_instance" "this" {
+      + address                               = (known after apply)
+      + allocated_storage                     = 50
+      + allow_major_version_upgrade           = false
+      + apply_immediately                     = false
+      + arn                                   = (known after apply)
+      + auto_minor_version_upgrade            = true
+      + availability_zone                     = (known after apply)
+      + backup_retention_period               = 14
+      + backup_target                         = (known after apply)
+      + backup_window                         = "03:00-04:00"
+      + ca_cert_identifier                    = (known after apply)
+      + character_set_name                    = (known after apply)
+      + copy_tags_to_snapshot                 = true
+      + database_insights_mode                = (known after apply)
+      + db_name                               = "orders"
+      + db_subnet_group_name                  = "orders-platform-production"
+      + dedicated_log_volume                  = false
+      + delete_automated_backups              = true
+      + deletion_protection                   = true
+      + domain_fqdn                           = (known after apply)
+      + enabled_cloudwatch_logs_exports       = [
+          + "error",
+          + "slowquery",
+        ]
+      + endpoint                              = (known after apply)
+      + engine                                = "mysql"
+      + engine_lifecycle_support              = (known after apply)
+      + engine_version                        = "8.4"
+      + engine_version_actual                 = (known after apply)
+      + final_snapshot_identifier             = (known after apply)
+      + hosted_zone_id                        = (known after apply)
+      + iam_database_authentication_enabled   = false
+      + id                                    = (known after apply)
+      + identifier                            = "orders-platform-production"
+      + identifier_prefix                     = (known after apply)
+      + instance_class                        = "db.t4g.small"
+      + iops                                  = (known after apply)
+      + kms_key_id                            = (known after apply)
+      + latest_restorable_time                = (known after apply)
+      + license_model                         = (known after apply)
+      + listener_endpoint                     = (known after apply)
+      + maintenance_window                    = "mon:04:30-mon:05:30"
+      + manage_master_user_password           = true
+      + master_user_secret                    = (known after apply)
+      + master_user_secret_kms_key_id         = (known after apply)
+      + max_allocated_storage                 = 100
+      + monitoring_interval                   = 0
+      + monitoring_role_arn                   = (known after apply)
+      + multi_az                              = true
+      + nchar_character_set_name              = (known after apply)
+      + network_type                          = (known after apply)
+      + option_group_name                     = (known after apply)
+      + parameter_group_name                  = (known after apply)
+      + password_wo                           = (write-only attribute)
+      + performance_insights_enabled          = false
+      + performance_insights_kms_key_id       = (known after apply)
+      + performance_insights_retention_period = (known after apply)
+      + port                                  = 3306
+      + publicly_accessible                   = false
+      + replica_mode                          = (known after apply)
+      + replicas                              = (known after apply)
+      + resource_id                           = (known after apply)
+      + skip_final_snapshot                   = false
+      + snapshot_identifier                   = (known after apply)
+      + status                                = (known after apply)
+      + storage_encrypted                     = true
+      + storage_throughput                    = (known after apply)
+      + storage_type                          = "gp3"
+      + tags_all                              = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + timezone                              = (known after apply)
+      + username                              = "orders_admin"
+      + vpc_security_group_ids                = (known after apply)
+
+      + timeouts {}
+    }
+
+  # module.database.module.rds.module.db_instance.random_id.snapshot_identifier[0] will be created
+  + resource "random_id" "snapshot_identifier" {
+      + b64_std     = (known after apply)
+      + b64_url     = (known after apply)
+      + byte_length = 4
+      + dec         = (known after apply)
+      + hex         = (known after apply)
+      + id          = (known after apply)
+      + keepers     = {
+          + "id"                  = "orders-platform-production"
+          + "snapshot_identifier" = null
+        }
+    }
+
+  # module.database.module.rds.module.db_parameter_group.aws_db_parameter_group.this[0] will be created
+  + resource "aws_db_parameter_group" "this" {
+      + arn          = (known after apply)
+      + description  = "orders-platform-production parameter group"
+      + family       = "mysql8.4"
+      + id           = (known after apply)
+      + name         = (known after apply)
+      + name_prefix  = "orders-platform-production-"
+      + skip_destroy = false
+      + tags         = {
+          + "Name" = "orders-platform-production"
+        }
+      + tags_all     = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "orders-platform-production"
+          + "Project"     = "orders-platform"
+        }
+    }
+
+Plan: 87 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + alb_dns_name     = (known after apply)
+  + alerts_topic_arn = (known after apply)
+  + app_url          = "https://app.orders-platform.com"
+  + aws_region       = "us-east-1"
+  + cluster_name     = "orders-platform-production"
+  + db_host          = (known after apply)
+  + db_identifier    = "orders-platform-production"
+  + db_secret_arn    = (known after apply)
+  + deploy_role_arn  = (known after apply)
+  + ecr_registry     = "<account-id>.dkr.ecr.us-east-1.amazonaws.com"
+  + environment      = "production"
+  + log_groups       = {
+      + notify-svc = "/ecs/orders-platform-production/notify-svc"
+      + orders-api = "/ecs/orders-platform-production/orders-api"
+    }
+  + service_names    = {
+      + notify-svc = "orders-platform-production-notify-svc"
+      + orders-api = "orders-platform-production-orders-api"
+    }
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.

@@ -1,0 +1,70 @@
+# Manual rollback: points both ECS services at a previous task definition revision
+# (i.e. the previous image tags). Nothing is rebuilt.
+# Production rollbacks go through the same environment approval as deployments.
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to roll back
+        type: choice
+        options: [staging, production]
+        required: true
+      revision:
+        description: Task definition revision number to roll back to (empty = previous revision)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.APP_URL }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECS_CLUSTER_NAME: ${{ vars.ECS_CLUSTER_NAME }}
+      APP_URL: ${{ vars.APP_URL }}
+      TARGET_ENV: ${{ inputs.environment }}
+      TARGET_REVISION: ${{ inputs.revision }}
+    steps:
+      - name: Check required variables
+        env:
+          DEPLOY_ROLE_ARN: ${{ vars.DEPLOY_ROLE_ARN }}
+        run: |
+          if [ -z "$DEPLOY_ROLE_ARN" ]; then
+            echo "DEPLOY_ROLE_ARN is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$APP_URL" ]; then
+            echo "APP_URL is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$AWS_REGION" ]; then
+            echo "AWS_REGION is not set in GitHub variables"
+            exit 1
+          fi
+          if [ -z "$ECS_CLUSTER_NAME" ]; then
+            echo "ECS_CLUSTER_NAME is not set in GitHub variables"
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Roll back
+        run: scripts/rollback.sh "$TARGET_ENV" "$TARGET_REVISION"
+      - name: Verify health after rollback
+        run: scripts/smoke-test.sh "$APP_URL"
