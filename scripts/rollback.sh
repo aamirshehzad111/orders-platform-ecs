@@ -4,6 +4,10 @@ set -euo pipefail
 
 ENVIRONMENT="${1:?usage: rollback.sh <staging|production> [revision]}"
 REVISION="${2:-}"
+if [ -n "$REVISION" ] && ! [[ "$REVISION" =~ ^[0-9]+$ ]]; then
+  echo "Revision must be a number, got: $REVISION"
+  exit 1
+fi
 : "${AWS_REGION:?}" "${ECS_CLUSTER_NAME:?}"
 export AWS_DEFAULT_REGION="$AWS_REGION"
 

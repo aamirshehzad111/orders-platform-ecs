@@ -35,23 +35,6 @@ module "alb" {
       description = "HTTPS"
     }
   }
-  security_group_egress_rules = {
-    to_orders_api = {
-      from_port   = 8000
-      to_port     = 8000
-      ip_protocol = "tcp"
-      cidr_ipv4   = var.vpc_cidr
-      description = "To orders-api tasks in the VPC"
-    }
-    to_notify_svc = {
-      from_port   = 3000
-      to_port     = 3000
-      ip_protocol = "tcp"
-      cidr_ipv4   = var.vpc_cidr
-      description = "To notify-svc tasks in the VPC"
-    }
-  }
-
   listeners = {
     http-redirect = {
       port     = 80

@@ -66,22 +66,6 @@ resource "aws_cloudwatch_metric_alarm" "target_5xx_rate" {
   }
 }
 
-resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
-  alarm_name          = "${var.name}-alb-5xx"
-  alarm_description   = "ALB returned more than 10 5xx responses in 5 minutes"
-  namespace           = "AWS/ApplicationELB"
-  metric_name         = "HTTPCode_ELB_5XX_Count"
-  dimensions          = { LoadBalancer = var.alb_arn_suffix }
-  statistic           = "Sum"
-  period              = 300
-  evaluation_periods  = 1
-  threshold           = 10
-  comparison_operator = "GreaterThanThreshold"
-  treat_missing_data  = "notBreaching"
-  alarm_actions       = local.actions
-  ok_actions          = local.actions
-}
-
 resource "aws_cloudwatch_metric_alarm" "unhealthy_targets" {
   for_each = var.target_group_arn_suffixes
 

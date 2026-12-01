@@ -87,17 +87,37 @@ module "ecs_service" {
       description              = "App traffic only from the ALB"
       source_security_group_id = var.alb_security_group_id
     }
-    all_egress = {
+    https_egress = {
       type        = "egress"
-      from_port   = 0
-      to_port     = 0
-      protocol    = "-1"
-      description = "ECR, Secrets Manager, CloudWatch Logs (via NAT) and RDS"
+      from_port   = 443
+      to_port     = 443
+      protocol    = "tcp"
+      description = "ECR, Secrets Manager, CloudWatch Logs (via NAT)"
       cidr_blocks = ["0.0.0.0/0"]
     }
   }
   task_exec_secret_arns    = each.value.secret_arns
   task_exec_ssm_param_arns = []
+}
+
+resource "aws_vpc_security_group_egress_rule" "orders_api_to_mysql" {
+  security_group_id            = module.ecs_service["orders-api"].security_group_id
+  referenced_security_group_id = var.db_security_group_id
+  from_port                    = 3306
+  to_port                      = 3306
+  ip_protocol                  = "tcp"
+  description                  = "MySQL to the database only"
+}
+
+resource "aws_vpc_security_group_egress_rule" "alb_to_service" {
+  for_each = local.ecs_services
+
+  security_group_id            = var.alb_security_group_id
+  referenced_security_group_id = module.ecs_service[each.key].security_group_id
+  from_port                    = each.value.port
+  to_port                      = each.value.port
+  ip_protocol                  = "tcp"
+  description                  = "ALB to ${each.key} tasks only"
 }
 
 resource "aws_vpc_security_group_ingress_rule" "mysql_from_orders_api" {
