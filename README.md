@@ -5,9 +5,10 @@ Two small microservices (**orders-api** in Python/Django, **notify-svc** in Node
 and deployed by **GitHub Actions**. All AWS infrastructure is **Terraform**, built mostly from
 `terraform-aws-modules` registry modules.
 
-> The infrastructure code has **not** been applied to a real AWS account (assignment rule: no AWS
-> spend without approval). See [What was tested](#what-was-tested) for exactly what was and wasn't
-> verified.
+> Only `infra/bootstrap` (state bucket, ECR repositories, CI roles) has been applied to a real AWS
+> account. The staging and production stacks were planned but **not** applied (assignment rule: no
+> AWS spend without approval). See [What was tested](#what-was-tested) for exactly what was and
+> wasn't verified.
 
 ---
 
@@ -60,7 +61,7 @@ and deployed by **GitHub Actions**. All AWS infrastructure is **Terraform**, bui
 ├── scripts/                   deploy.sh, rollback.sh, smoke-test.sh (used by the pipelines)
 ├── .github/workflows/         pr.yml, main.yml, rollback.yml, ci-checks.yml (reusable)
 ├── docs/                      architecture.md (diagram, request flow, security boundaries)
-│                              and terraform-plan-{staging,production}.txt
+│                              and {staging,production}-plan.txt (terraform plan output)
 ├── docker-compose.yml         Local stack: MySQL + orders-api + notify-svc
 ├── RUNBOOK.md                 Failed deployment and database recovery procedures
 └── README.md
@@ -215,6 +216,7 @@ Then:
 
 ```bash
 aws sts get-caller-identity                     # check which AWS account you're using
+export TF_VAR_github_sub_prefix=$(gh api repos/OWNER/REPO/actions/oidc/customization/sub --jq .sub_claim_prefix)   # see Step 0
 cd infra
 terraform init
 terraform fmt -check -recursive
@@ -476,7 +478,7 @@ Pipeline security:
 | Requirement | How |
 |---|---|
 | OIDC instead of keys | `aws-actions/configure-aws-credentials` + `id-token: write`. There are no AWS secrets in GitHub or in the repo. |
-| Environment-specific permissions | Separate deploy role per environment. Its trust policy requires `sub = repo:<repo>:environment:<env>`. It may only update the two ECS services of *that* environment and run the migration task in *that* cluster. |
+| Environment-specific permissions | Separate deploy role per environment. Its trust policy requires `sub = <github_sub_prefix>:environment:<env>`, where the prefix is GitHub's ID-based repo subject (`repo:OWNER@OWNER_ID/REPO@REPO_ID`). It may only update the two ECS services of *that* environment and run the migration task in *that* cluster. |
 | Manual approval | Required reviewers on the `production` GitHub Environment. |
 | Unauthorized prod deploys | Only jobs in the `production` environment can assume the prod role. That environment only accepts `main` and needs a reviewer. PR workflows only get the read-only plan role. |
 | Least privilege | Plan role: `ReadOnlyAccess`. Push role: push to two ECR repos, from `main` only. Deploy role: update two services, register task definitions, run the migration task, and pass only that environment's task roles to ECS. |
@@ -515,9 +517,11 @@ Pipeline security:
 - **Network:** only the ALB is public. ECS tasks and RDS live in private and database subnets with
   no public IPs. Database subnets have no route to the internet. There's no SSH and no servers:
   Fargate runs the tasks.
-- **Security groups:** ALB SG allows 80/443 from the internet. Each service has **its own** SG that
-  accepts its port only from the ALB SG. The RDS SG accepts 3306 **only from the orders-api SG**,
-  so notify-svc can't reach the database even on the network level.
+- **Security groups:** ALB SG allows 80/443 from the internet, and can only send to the two service
+  SGs on their app ports. Each service has **its own** SG that accepts its port only from the ALB SG,
+  and may only send HTTPS (443, for ECR, Secrets Manager and CloudWatch through NAT). Only the
+  orders-api SG may also send 3306, and only to the RDS SG, which accepts 3306 **only from the
+  orders-api SG**, so notify-svc can't reach the database even on the network level.
 - **Secrets:** `manage_master_user_password = true` makes RDS generate the password and keep it in
   Secrets Manager. Terraform state only holds the secret's ARN, never the value. The orders-api
   task definition references it under `secrets`, so **ECS injects `DB_USER` and `DB_PASSWORD` into
@@ -556,7 +560,6 @@ on both ALARM and OK:
 | Alarm | Metric | Threshold | Evaluation | Why |
 |---|---|---|---|---|
 | `<svc>-5xx-rate` (per service) | `HTTPCode_Target_5XX_Count / RequestCount × 100` | > 5 % | 3 of 5 one-minute periods | Using a rate instead of a count keeps quiet hours from triggering on a single error and still catches a real regression within ~3 minutes. |
-| `alb-5xx` | `HTTPCode_ELB_5XX_Count` | > 10 in 5 min | 1 × 5 min | Catches 502/503s produced by the ALB itself (no healthy target), which the target metric can't see. |
 | `<svc>-unhealthy-targets` | `UnHealthyHostCount` (max) | ≥ 1 | 3 consecutive minutes | With 15 s health checks and 3 failures to mark unhealthy, 3 minutes ignores brief flaps during rolling deployments. Missing data counts as breaching. |
 | `<svc>-high-cpu` (per service) | ECS `CPUUtilization` of the service (avg) | > 80 % | 3 × 5 min | A sustained 15 minutes means it's time to scale or investigate, not a short spike. |
 | `rds-high-cpu` (optional) | RDS `CPUUtilization` | > 80 % | 3 × 5 min | Same reasoning as the service CPU alarm. |
@@ -651,7 +654,7 @@ Fargate: $0.04048 per vCPU-hour and $0.004445 per GB-hour.
 | ALB ($0.0225/h + ~1 LCU) | $22 | $25 |
 | RDS MySQL | db.t4g.micro single-AZ $12 + 20 GiB $2 = $14 | db.t4g.small Multi-AZ $47 + 50 GiB Multi-AZ $12 = $59 |
 | RDS backups | ≈ $0 (within free allowance = DB size) | ≈ $1–3 |
-| CloudWatch logs (~2–5 GB) + ~10 alarms | ~$4 | ~$6 |
+| CloudWatch logs (~2–5 GB) + ~8 alarms | ~$4 | ~$6 |
 | Secrets Manager, KMS keys, SNS, Route 53 zone | ~$3 | ~$3 |
 | **Subtotal** | **≈ $112** | **≈ $242** |
 | Shared: ECR (~5 GB), S3 state | ~$1 | |
@@ -666,19 +669,21 @@ Compute Savings Plans for production, VPC endpoints instead of NAT for ECR/S3/Cl
 
 | Check | Status |
 |---|---|
-| orders-api lint (ruff) and unit tests (4 tests) | ✅ run, passing |
-| notify-svc lint (eslint) and unit tests (7 tests) | ✅ run, passing |
-| Both Docker images build (multi-stage) | ✅ |
-| Containers run as non-root (uid 10001 / 1000) | ✅ |
-| Trivy image scan (same settings as CI: HIGH/CRITICAL, fixable only), run locally with Trivy 0.69.3 | ✅ All app dependency findings fixed (Django 5.2.19, cryptography 50.0.2, npm removed from the notify-svc image): 0 left. ⚠️ 3 OS package findings (libzstd1, libssl3/libcrypto3) are fixed by the `apt-get upgrade` / `apk upgrade` lines in the Dockerfiles, but the test sandbox couldn't reach the OS package mirrors, so this part is verified only on the first GitHub run. |
-| `docker compose up`: MySQL + migrate + both apps healthy, `/orders` returns MySQL data, notify-svc logs each request | ✅ |
-| GitHub Actions workflows (actionlint) and scripts (shellcheck) | ✅ |
-| `scripts/deploy.sh` / `rollback.sh` logic against a fake AWS CLI: happy path, failed migration, circuit-breaker rollback, rollback to previous / chosen revision | ✅ |
-| `terraform fmt -check -recursive` | ✅ |
-| `terraform validate` | ✅ `Success! The configuration is valid.` (Terraform 1.13.5, hashicorp/aws 5.100.0) |
-| Task settings the ECS task definitions use (read-only root filesystem, `/tmp` volume, non-root user, all capabilities dropped): both images start and answer `/health` with them under Docker | ✅ |
-| `terraform plan` (staging + production) | ✅ staging 81 to add, production 87 to add. Output in [docs/staging-plan.txt](docs/staging-plan.txt) and [docs/production-plan.txt](docs/production-plan.txt) (account ID redacted). Bootstrap: `validate` passes. |
-| `terraform apply`, ECS deploy, ALB/HTTPS, CloudWatch delivery, deploy jobs on GitHub | ❌ **Not tested.** Needs real AWS spend and a domain. |
+| orders-api lint (ruff) and unit tests (4 tests) | Passed |
+| notify-svc lint (eslint) and unit tests (7 tests) | Passed |
+| Both Docker images build (multi-stage) | Passed |
+| Containers run as non-root (uid 10001 / 1000) | Passed |
+| Trivy image scan (same settings as CI: HIGH/CRITICAL, fixable only), run locally with Trivy 0.69.3 | Passed: All app dependency findings fixed (Django 5.2.19, cryptography 50.0.2, npm removed from the notify-svc image): 0 left. 3 OS package findings (libzstd1, libssl3/libcrypto3) are fixed by the `apt-get upgrade` / `apk upgrade` lines in the Dockerfiles; confirmed by the green Trivy jobs in the GitHub pull-request run. |
+| `docker compose up`: MySQL + migrate + both apps healthy, `/orders` returns MySQL data, notify-svc logs each request | Passed |
+| GitHub Actions workflows (actionlint) and scripts (shellcheck) | Passed |
+| `scripts/deploy.sh` / `rollback.sh` logic against a fake AWS CLI: happy path, failed migration, circuit-breaker rollback, rollback to previous / chosen revision | Passed |
+| `terraform fmt -check -recursive` | Passed |
+| `terraform validate` | Passed: `Success! The configuration is valid.` (Terraform 1.13.5, hashicorp/aws 5.100.0) |
+| Task settings the ECS task definitions use (read-only root filesystem, `/tmp` volume, non-root user, all capabilities dropped): both images start and answer `/health` with them under Docker | Passed |
+| `terraform plan` (staging + production) | Passed: staging 81 to add, production 87 to add. Output in [docs/staging-plan.txt](docs/staging-plan.txt) and [docs/production-plan.txt](docs/production-plan.txt) (account ID redacted). Bootstrap: `validate` passes. |
+| `infra/bootstrap` apply (state bucket, ECR, plan and push roles trusting the existing GitHub OIDC provider) | Applied |
+| **pull-request** workflow on GitHub: lint, tests, Docker builds, Trivy, `terraform fmt`, `validate`, and `plan` for staging and production through OIDC | Passed (all jobs green) |
+| `terraform apply` of staging/production, ECS deploy, ALB/HTTPS, CloudWatch delivery, deploy jobs on GitHub | **Not tested.** Needs real AWS spend and a domain. |
 
 ## Known limitations
 
@@ -716,6 +721,7 @@ Compute Savings Plans for production, VPC endpoints instead of NAT for ECR/S3/Cl
 
 ```bash
 # Per environment (production has deletion protection: set deletion_protection = false and apply first)
+# TF_VAR_github_sub_prefix must be exported (see Step 0)
 cd infra
 terraform init -reconfigure -backend-config=environments/staging/backend.hcl -backend-config="bucket=<state bucket>"
 terraform destroy -var-file=environments/staging/terraform.tfvars

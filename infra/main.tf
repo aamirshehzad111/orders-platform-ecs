@@ -30,7 +30,6 @@ module "alb" {
   name                = local.name
   environment         = var.environment
   vpc_id              = module.networking.vpc_id
-  vpc_cidr            = module.networking.vpc_cidr
   public_subnet_ids   = module.networking.public_subnet_ids
   domain_name         = var.domain_name
   route53_zone_id     = var.route53_zone_id

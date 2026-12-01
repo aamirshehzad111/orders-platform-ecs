@@ -26,7 +26,7 @@ Signals, roughly in the order you'll see them:
   breaker rolled back) or at *Smoke tests* (the pipeline rolled back).
 - If the run is red earlier, at *ci-checks* (for example the Trivy image scan), nothing was deployed.
   Fix the finding (usually a base image or dependency bump) and push again. No rollback is needed.
-- Alarms: `orders-platform-$ENV-<svc>-unhealthy-targets`, `-<svc>-5xx-rate`, `-alb-5xx`.
+- Alarms: `orders-platform-$ENV-<svc>-unhealthy-targets`, `-<svc>-5xx-rate`.
 - Users report 5xx / 502 / 503 errors.
 
 ```bash
@@ -271,7 +271,7 @@ Django reconnects automatically (`CONN_HEALTH_CHECKS`), so the new deployment on
 managed master secret also deletes that secret, which the app is still using.
 
 ```bash
-cd infra   # after init for $ENV
+cd infra   # after init for $ENV, with TF_VAR_github_sub_prefix exported
 terraform state rm 'module.database.module.rds.module.db_instance.aws_db_instance.this[0]'
 terraform import -var-file=environments/$ENV/terraform.tfvars \
   'module.database.module.rds.module.db_instance.aws_db_instance.this[0]' $DB_ID

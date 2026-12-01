@@ -1,39 +1,39 @@
-module.database.module.rds.module.db_instance.data.aws_partition.current: Reading...
-module.alb.module.alb.data.aws_partition.current: Reading...
 data.aws_caller_identity.current: Reading...
+module.alb.module.alb.data.aws_partition.current: Reading...
 module.database.module.rds.module.db_instance.data.aws_iam_policy_document.enhanced_monitoring: Reading...
+module.database.module.rds.module.db_instance.data.aws_partition.current: Reading...
 module.database.module.rds.module.db_instance.data.aws_partition.current: Read complete after 0s [id=aws]
-module.database.module.rds.module.db_instance.data.aws_iam_policy_document.enhanced_monitoring: Read complete after 0s [id=76086537]
 module.alb.module.alb.data.aws_partition.current: Read complete after 0s [id=aws]
-module.compute.module.ecs_service["orders-api"].data.aws_region.current: Reading...
-module.compute.module.ecs_service["orders-api"].data.aws_region.current: Read complete after 0s [id=us-east-1]
-module.compute.module.ecs_service["notify-svc"].data.aws_region.current: Reading...
-module.compute.module.ecs_service["notify-svc"].data.aws_region.current: Read complete after 0s [id=us-east-1]
-module.compute.module.ecs_service["orders-api"].data.aws_partition.current: Reading...
-module.compute.module.ecs_service["orders-api"].data.aws_caller_identity.current: Reading...
-module.compute.module.ecs_service["notify-svc"].data.aws_partition.current: Reading...
+module.database.module.rds.module.db_instance.data.aws_iam_policy_document.enhanced_monitoring: Read complete after 0s [id=76086537]
 module.compute.module.ecs_service["notify-svc"].data.aws_caller_identity.current: Reading...
+module.compute.module.ecs_service["orders-api"].data.aws_caller_identity.current: Reading...
+module.compute.module.ecs_service["orders-api"].data.aws_region.current: Reading...
+module.compute.module.ecs_service["notify-svc"].data.aws_region.current: Reading...
+module.compute.module.ecs_service["orders-api"].data.aws_partition.current: Reading...
+module.compute.module.ecs_service["notify-svc"].data.aws_partition.current: Reading...
+module.compute.module.ecs_service["notify-svc"].data.aws_region.current: Read complete after 0s [id=us-east-1]
+module.compute.module.ecs_service["orders-api"].data.aws_region.current: Read complete after 0s [id=us-east-1]
 module.compute.module.ecs_service["orders-api"].data.aws_partition.current: Read complete after 0s [id=aws]
 module.compute.module.ecs_service["notify-svc"].data.aws_partition.current: Read complete after 0s [id=aws]
-module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.task_exec_assume[0]: Reading...
 module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.task_exec_assume[0]: Reading...
+module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.task_exec_assume[0]: Reading...
 module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.task_exec[0]: Reading...
-module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.task_exec_assume[0]: Read complete after 0s [id=2291109037]
 module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.task_exec_assume[0]: Read complete after 0s [id=2291109037]
+module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.task_exec_assume[0]: Read complete after 0s [id=2291109037]
 module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.task_exec[0]: Read complete after 0s [id=1734719305]
-data.aws_caller_identity.current: Read complete after 0s [id=<account-id>]
+data.aws_caller_identity.current: Read complete after 0s [id=200268988035]
 module.compute.data.aws_iam_policy_document.github_deploy_trust: Reading...
 module.compute.module.ecs_service["orders-api"].module.container_definition["orders-api"].data.aws_region.current: Reading...
+module.compute.data.aws_iam_policy_document.github_deploy_trust: Read complete after 0s [id=3251208166]
 module.compute.module.ecs_service["orders-api"].module.container_definition["orders-api"].data.aws_region.current: Read complete after 0s [id=us-east-1]
-module.compute.data.aws_iam_policy_document.github_deploy_trust: Read complete after 0s [id=602399195]
 module.compute.module.ecs_service["notify-svc"].module.container_definition["notify-svc"].data.aws_region.current: Reading...
 module.compute.module.ecs_service["notify-svc"].module.container_definition["notify-svc"].data.aws_region.current: Read complete after 0s [id=us-east-1]
-module.compute.module.ecs_service["notify-svc"].data.aws_caller_identity.current: Read complete after 0s [id=<account-id>]
-module.compute.module.ecs_service["orders-api"].data.aws_caller_identity.current: Read complete after 0s [id=<account-id>]
-module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.tasks_assume[0]: Reading...
+module.compute.module.ecs_service["notify-svc"].data.aws_caller_identity.current: Read complete after 0s [id=200268988035]
+module.compute.module.ecs_service["orders-api"].data.aws_caller_identity.current: Read complete after 1s [id=200268988035]
 module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.tasks_assume[0]: Reading...
-module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.tasks_assume[0]: Read complete after 0s [id=1148761442]
+module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.tasks_assume[0]: Reading...
 module.compute.module.ecs_service["notify-svc"].data.aws_iam_policy_document.tasks_assume[0]: Read complete after 0s [id=1148761442]
+module.compute.module.ecs_service["orders-api"].data.aws_iam_policy_document.tasks_assume[0]: Read complete after 0s [id=1148761442]
 
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
@@ -92,7 +92,7 @@ Terraform will perform the following actions:
               + "ecs:RunTask",
             ]
           + resources = [
-              + "arn:aws:ecs:us-east-1:<account-id>:task-definition/orders-platform-production-orders-api:*",
+              + "arn:aws:ecs:us-east-1:200268988035:task-definition/orders-platform-production-orders-api:*",
             ]
           + sid       = "RunMigrationTask"
 
@@ -109,7 +109,7 @@ Terraform will perform the following actions:
               + "ecs:DescribeTasks",
             ]
           + resources = [
-              + "arn:aws:ecs:us-east-1:<account-id>:task/orders-platform-production/*",
+              + "arn:aws:ecs:us-east-1:200268988035:task/orders-platform-production/*",
             ]
           + sid       = "WatchMigrationTask"
         }
@@ -141,12 +141,12 @@ Terraform will perform the following actions:
                       + Condition = {
                           + StringEquals = {
                               + "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-                              + "token.actions.githubusercontent.com:sub" = "repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production"
+                              + "token.actions.githubusercontent.com:sub" = "repo:aamirshehzad111@30137830/orders-platform-ecs@1479758229:environment:production"
                             }
                         }
                       + Effect    = "Allow"
                       + Principal = {
-                          + Federated = "arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com"
+                          + Federated = "arn:aws:iam::200268988035:oidc-provider/token.actions.githubusercontent.com"
                         }
                     },
                 ]
@@ -178,6 +178,60 @@ Terraform will perform the following actions:
       + name_prefix = (known after apply)
       + policy      = (known after apply)
       + role        = (known after apply)
+    }
+
+  # module.compute.aws_vpc_security_group_egress_rule.alb_to_service["notify-svc"] will be created
+  + resource "aws_vpc_security_group_egress_rule" "alb_to_service" {
+      + arn                          = (known after apply)
+      + description                  = "ALB to notify-svc tasks only"
+      + from_port                    = 3000
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + to_port                      = 3000
+    }
+
+  # module.compute.aws_vpc_security_group_egress_rule.alb_to_service["orders-api"] will be created
+  + resource "aws_vpc_security_group_egress_rule" "alb_to_service" {
+      + arn                          = (known after apply)
+      + description                  = "ALB to orders-api tasks only"
+      + from_port                    = 8000
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + to_port                      = 8000
+    }
+
+  # module.compute.aws_vpc_security_group_egress_rule.orders_api_to_mysql will be created
+  + resource "aws_vpc_security_group_egress_rule" "orders_api_to_mysql" {
+      + arn                          = (known after apply)
+      + description                  = "MySQL to the database only"
+      + from_port                    = 3306
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Environment" = "production"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "orders-platform"
+        }
+      + to_port                      = 3306
     }
 
   # module.compute.aws_vpc_security_group_ingress_rule.mysql_from_orders_api will be created
@@ -215,32 +269,6 @@ Terraform will perform the following actions:
           + "Project"     = "orders-platform"
         }
       + vpc_id                 = (known after apply)
-    }
-
-  # module.monitoring.aws_cloudwatch_metric_alarm.alb_5xx will be created
-  + resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
-      + actions_enabled                       = true
-      + alarm_actions                         = (known after apply)
-      + alarm_description                     = "ALB returned more than 10 5xx responses in 5 minutes"
-      + alarm_name                            = "orders-platform-production-alb-5xx"
-      + arn                                   = (known after apply)
-      + comparison_operator                   = "GreaterThanThreshold"
-      + dimensions                            = (known after apply)
-      + evaluate_low_sample_count_percentiles = (known after apply)
-      + evaluation_periods                    = 1
-      + id                                    = (known after apply)
-      + metric_name                           = "HTTPCode_ELB_5XX_Count"
-      + namespace                             = "AWS/ApplicationELB"
-      + ok_actions                            = (known after apply)
-      + period                                = 300
-      + statistic                             = "Sum"
-      + tags_all                              = {
-          + "Environment" = "production"
-          + "ManagedBy"   = "terraform"
-          + "Project"     = "orders-platform"
-        }
-      + threshold                             = 10
-      + treat_missing_data                    = "notBreaching"
     }
 
   # module.monitoring.aws_cloudwatch_metric_alarm.rds_cpu will be created
@@ -955,50 +983,6 @@ Terraform will perform the following actions:
       + vpc_id                 = (known after apply)
     }
 
-  # module.alb.module.alb.aws_vpc_security_group_egress_rule.this["to_notify_svc"] will be created
-  + resource "aws_vpc_security_group_egress_rule" "this" {
-      + arn                    = (known after apply)
-      + cidr_ipv4              = "10.20.0.0/16"
-      + description            = "To notify-svc tasks in the VPC"
-      + from_port              = 3000
-      + id                     = (known after apply)
-      + ip_protocol            = "tcp"
-      + security_group_id      = (known after apply)
-      + security_group_rule_id = (known after apply)
-      + tags                   = {
-          + "terraform-aws-modules" = "alb"
-        }
-      + tags_all               = {
-          + "Environment"           = "production"
-          + "ManagedBy"             = "terraform"
-          + "Project"               = "orders-platform"
-          + "terraform-aws-modules" = "alb"
-        }
-      + to_port                = 3000
-    }
-
-  # module.alb.module.alb.aws_vpc_security_group_egress_rule.this["to_orders_api"] will be created
-  + resource "aws_vpc_security_group_egress_rule" "this" {
-      + arn                    = (known after apply)
-      + cidr_ipv4              = "10.20.0.0/16"
-      + description            = "To orders-api tasks in the VPC"
-      + from_port              = 8000
-      + id                     = (known after apply)
-      + ip_protocol            = "tcp"
-      + security_group_id      = (known after apply)
-      + security_group_rule_id = (known after apply)
-      + tags                   = {
-          + "terraform-aws-modules" = "alb"
-        }
-      + tags_all               = {
-          + "Environment"           = "production"
-          + "ManagedBy"             = "terraform"
-          + "Project"               = "orders-platform"
-          + "terraform-aws-modules" = "alb"
-        }
-      + to_port                = 8000
-    }
-
   # module.alb.module.alb.aws_vpc_security_group_ingress_rule.this["http"] will be created
   + resource "aws_vpc_security_group_ingress_rule" "this" {
       + arn                    = (known after apply)
@@ -1193,7 +1177,7 @@ Terraform will perform the following actions:
                         },
                     ]
                   + essential              = true
-                  + image                  = "<account-id>.dkr.ecr.us-east-1.amazonaws.com/orders-platform/notify-svc:initial"
+                  + image                  = "200268988035.dkr.ecr.us-east-1.amazonaws.com/orders-platform/notify-svc:initial"
                   + interactive            = false
                   + linuxParameters        = {
                       + capabilities       = {
@@ -1348,10 +1332,10 @@ Terraform will perform the following actions:
                       + Action    = "sts:AssumeRole"
                       + Condition = {
                           + ArnLike      = {
-                              + "aws:SourceArn" = "arn:aws:ecs:us-east-1:<account-id>:*"
+                              + "aws:SourceArn" = "arn:aws:ecs:us-east-1:200268988035:*"
                             }
                           + StringEquals = {
-                              + "aws:SourceAccount" = "<account-id>"
+                              + "aws:SourceAccount" = "200268988035"
                             }
                         }
                       + Effect    = "Allow"
@@ -1412,23 +1396,6 @@ Terraform will perform the following actions:
       + vpc_id                 = (known after apply)
     }
 
-  # module.compute.module.ecs_service["notify-svc"].aws_security_group_rule.this["all_egress"] will be created
-  + resource "aws_security_group_rule" "this" {
-      + cidr_blocks              = [
-          + "0.0.0.0/0",
-        ]
-      + description              = "ECR, Secrets Manager, CloudWatch Logs (via NAT) and RDS"
-      + from_port                = 0
-      + id                       = (known after apply)
-      + protocol                 = "-1"
-      + security_group_id        = (known after apply)
-      + security_group_rule_id   = (known after apply)
-      + self                     = false
-      + source_security_group_id = (known after apply)
-      + to_port                  = 0
-      + type                     = "egress"
-    }
-
   # module.compute.module.ecs_service["notify-svc"].aws_security_group_rule.this["from_alb"] will be created
   + resource "aws_security_group_rule" "this" {
       + description              = "App traffic only from the ALB"
@@ -1441,6 +1408,23 @@ Terraform will perform the following actions:
       + source_security_group_id = (known after apply)
       + to_port                  = 3000
       + type                     = "ingress"
+    }
+
+  # module.compute.module.ecs_service["notify-svc"].aws_security_group_rule.this["https_egress"] will be created
+  + resource "aws_security_group_rule" "this" {
+      + cidr_blocks              = [
+          + "0.0.0.0/0",
+        ]
+      + description              = "ECR, Secrets Manager, CloudWatch Logs (via NAT)"
+      + from_port                = 443
+      + id                       = (known after apply)
+      + protocol                 = "tcp"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 443
+      + type                     = "egress"
     }
 
   # module.compute.module.ecs_service["orders-api"].data.aws_ecs_task_definition.this[0] will be read during apply
@@ -1689,10 +1673,10 @@ Terraform will perform the following actions:
                       + Action    = "sts:AssumeRole"
                       + Condition = {
                           + ArnLike      = {
-                              + "aws:SourceArn" = "arn:aws:ecs:us-east-1:<account-id>:*"
+                              + "aws:SourceArn" = "arn:aws:ecs:us-east-1:200268988035:*"
                             }
                           + StringEquals = {
-                              + "aws:SourceAccount" = "<account-id>"
+                              + "aws:SourceAccount" = "200268988035"
                             }
                         }
                       + Effect    = "Allow"
@@ -1753,23 +1737,6 @@ Terraform will perform the following actions:
       + vpc_id                 = (known after apply)
     }
 
-  # module.compute.module.ecs_service["orders-api"].aws_security_group_rule.this["all_egress"] will be created
-  + resource "aws_security_group_rule" "this" {
-      + cidr_blocks              = [
-          + "0.0.0.0/0",
-        ]
-      + description              = "ECR, Secrets Manager, CloudWatch Logs (via NAT) and RDS"
-      + from_port                = 0
-      + id                       = (known after apply)
-      + protocol                 = "-1"
-      + security_group_id        = (known after apply)
-      + security_group_rule_id   = (known after apply)
-      + self                     = false
-      + source_security_group_id = (known after apply)
-      + to_port                  = 0
-      + type                     = "egress"
-    }
-
   # module.compute.module.ecs_service["orders-api"].aws_security_group_rule.this["from_alb"] will be created
   + resource "aws_security_group_rule" "this" {
       + description              = "App traffic only from the ALB"
@@ -1782,6 +1749,23 @@ Terraform will perform the following actions:
       + source_security_group_id = (known after apply)
       + to_port                  = 8000
       + type                     = "ingress"
+    }
+
+  # module.compute.module.ecs_service["orders-api"].aws_security_group_rule.this["https_egress"] will be created
+  + resource "aws_security_group_rule" "this" {
+      + cidr_blocks              = [
+          + "0.0.0.0/0",
+        ]
+      + description              = "ECR, Secrets Manager, CloudWatch Logs (via NAT)"
+      + from_port                = 443
+      + id                       = (known after apply)
+      + protocol                 = "tcp"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 443
+      + type                     = "egress"
     }
 
   # module.networking.module.vpc.aws_db_subnet_group.database[0] will be created
@@ -2610,7 +2594,7 @@ Changes to Outputs:
   + db_identifier    = "orders-platform-production"
   + db_secret_arn    = (known after apply)
   + deploy_role_arn  = (known after apply)
-  + ecr_registry     = "<account-id>.dkr.ecr.us-east-1.amazonaws.com"
+  + ecr_registry     = "200268988035.dkr.ecr.us-east-1.amazonaws.com"
   + environment      = "production"
   + log_groups       = {
       + notify-svc = "/ecs/orders-platform-production/notify-svc"
